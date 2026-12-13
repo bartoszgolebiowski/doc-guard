@@ -41,7 +41,7 @@ jobs:
           token: ${{ secrets.DOCS_READ_TOKEN }} # Optional for private docs repos
 
       - name: Run DocGuard
-        uses: bartoszgolebiowski/doc-guard@main
+        uses: bartoszgolebiowski/doc-guard@v1 # or @main prior to first v1 tag
         env:
           DOCGUARD_API_KEY: ${{ secrets.DOCGUARD_API_KEY }}
           # Optional BYOK provider (OpenRouter, Azure OpenAI, Bedrock via LiteLLM):
@@ -53,6 +53,7 @@ jobs:
           max-checks: "25"
           max-tokens: "100000"
           max-changed-ops: "25"
+          deep: "false" # Set "true" to enable tool-calling Deep Investigation Agent
           fail-on-drift: "false" # Non-blocking informational mode
           skip-label: "docguard:skip"
           summary-json: "docguard-roi-summary.json"

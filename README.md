@@ -83,3 +83,5 @@ Running with `--report-dir` generates three ready-to-use outputs:
 - [How It Works & Open-Source Architecture](./docs/how-it-works.md) — Deep dive into Static vs. Agentic LLM stages, Non-Contradiction Allowlist, Minimal Diff safety, and Zero Code Retention.
 - [CLI Reference](./docs/cli-reference.md) — Complete flag reference (`--base-spec`, `--config`, `--check-spec-prose`, `--max-tokens`, `--format sarif|pr-comment`), inline `docguard-ignore` suppressions, exit codes (`0`/`1`/`2`), and checkpoint caching.
 - [Programmatic Core API Reference](./docs/api-reference.md) — Import `docguard`'s decoupled `src/core/` engine directly into TypeScript/Node.js scripts or CI/CD pipelines.
+- [Security Policy & Zero Code Retention](./SECURITY.md) — Exact data-flow boundary, pre-LLM secret redaction, and vulnerability reporting.
+- [Changelog](./CHANGELOG.md) — Release history and versioned changes.

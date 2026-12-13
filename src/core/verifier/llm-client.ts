@@ -23,7 +23,8 @@ export interface OpenAiCompatibleClientConfig {
 export const DEFAULT_OPENAI_BASE_URL = "https://api.openai.com/v1";
 export const DEFAULT_OPENAI_MODEL = "gpt-4o-mini";
 export const DEFAULT_LLM_TIMEOUT_MS = 60_000;
-export const DEFAULT_LLM_MAX_RETRIES = 2;
+export const DEFAULT_LLM_MAX_RETRIES = 3;
+export const MAX_RETRY_AFTER_MS = 15_000;
 
 const RETRYABLE_STATUS_CODES = new Set([429, 502, 503, 504]);
 
@@ -35,6 +36,30 @@ function backoffWithJitter(attempt: number): number {
   const base = 800 * 2 ** (attempt - 1);
   const jitter = Math.floor(Math.random() * 350);
   return base + jitter;
+}
+
+/**
+ * Parses an HTTP Retry-After header (delta-seconds or HTTP-date) into milliseconds,
+ * capped at MAX_RETRY_AFTER_MS so CI runners never stall indefinitely.
+ */
+export function parseRetryAfterMs(headerValue: string | null): number | undefined {
+  if (!headerValue?.trim()) {
+    return undefined;
+  }
+  const trimmed = headerValue.trim();
+  const seconds = Number(trimmed);
+  if (Number.isFinite(seconds) && seconds >= 0) {
+    return Math.min(Math.ceil(seconds * 1000), MAX_RETRY_AFTER_MS);
+  }
+  const parsedDate = Date.parse(trimmed);
+  if (Number.isFinite(parsedDate)) {
+    const delta = parsedDate - Date.now();
+    if (delta > 0) {
+      return Math.min(delta, MAX_RETRY_AFTER_MS);
+    }
+    return 0;
+  }
+  return undefined;
 }
 
 interface ChatCompletionResponse {
@@ -156,10 +181,12 @@ export class OpenAiCompatibleLlmClient implements LlmClient {
     buildBody: (activeModel: string) => Record<string, unknown>,
   ): Promise<{ readonly data: ChatCompletionResponse; readonly activeModel: string }> {
     let lastError: Error | undefined;
+    let nextDelayMs: number | undefined;
 
     for (let attempt = 0; attempt <= this.maxRetries; attempt += 1) {
       if (attempt > 0) {
-        await this.sleepImpl(backoffWithJitter(attempt));
+        await this.sleepImpl(nextDelayMs ?? backoffWithJitter(attempt));
+        nextDelayMs = undefined;
       }
 
       const activeModel =
@@ -203,6 +230,7 @@ export class OpenAiCompatibleLlmClient implements LlmClient {
         }
         lastError = new Error(`LLM request failed (${detail}) for model "${activeModel}".`);
         if (RETRYABLE_STATUS_CODES.has(response.status) && attempt < this.maxRetries) {
+          nextDelayMs = parseRetryAfterMs(response.headers?.get?.("retry-after") ?? null);
           continue;
         }
         throw lastError;

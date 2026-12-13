@@ -313,6 +313,9 @@ async function runSingleScan(
   const timeoutFromEnv = env["DOCGUARD_TIMEOUT_MS"]
     ? Number(env["DOCGUARD_TIMEOUT_MS"])
     : undefined;
+  const maxRetriesFromEnv = env["DOCGUARD_MAX_RETRIES"]
+    ? Number(env["DOCGUARD_MAX_RETRIES"])
+    : undefined;
   const llmClient =
     deps?.llmClient ??
     new OpenAiCompatibleLlmClient({
@@ -322,6 +325,12 @@ async function runSingleScan(
       fallbackModel: env["DOCGUARD_FALLBACK_MODEL"],
       ...(timeoutFromEnv && Number.isFinite(timeoutFromEnv) && timeoutFromEnv > 0
         ? { timeoutMs: timeoutFromEnv }
+        : {}),
+      ...(maxRetriesFromEnv !== undefined &&
+      Number.isInteger(maxRetriesFromEnv) &&
+      maxRetriesFromEnv >= 0 &&
+      maxRetriesFromEnv <= 10
+        ? { maxRetries: maxRetriesFromEnv }
         : {}),
     });
 

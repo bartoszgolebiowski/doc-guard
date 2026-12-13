@@ -10,28 +10,48 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
   quality:
-    name: Format, Lint, Typecheck, Test & Build
-    runs-on: ubuntu-latest
+    name: Quality (${{ matrix.os }}, Node ${{ matrix.node }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            node: "20"
+            primary: true
+          - os: ubuntu-latest
+            node: "22"
+            primary: false
+          - os: windows-latest
+            node: "20"
+            primary: false
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js 20
+      - name: Setup Node.js ${{ matrix.node }}
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: ${{ matrix.node }}
           cache: "npm"
 
       - name: Install dependencies
         run: npm ci
 
-      - name: Check formatting (Biome)
-        run: npm run format:check
+      - name: Check formatting & lint (Biome)
+        if: matrix.primary
+        run: |
+          npm run format:check
+          npm run lint
 
-      - name: Run linter (Biome)
-        run: npm run lint
+      - name: Audit production dependencies
+        if: matrix.primary
+        run: npm audit --omit=dev --audit-level=high
 
       - name: Run TypeScript typecheck
         run: npm run typecheck
@@ -42,5 +62,21 @@ jobs:
       - name: Build CLI & Core package
         run: npm run build
 
+      - name: Smoke test packed npm tarball
+        if: matrix.primary
+        shell: bash
+        run: |
+          TARBALL="$(npm pack --silent)"
+          SMOKE_DIR="$(mktemp -d)"
+          npm --prefix "$SMOKE_DIR" install --no-save "$PWD/$TARBALL"
+          "$SMOKE_DIR/node_modules/.bin/docguard" --version
+          "$SMOKE_DIR/node_modules/.bin/docguard" scan \
+            --spec tests/fixtures/openapi/acme-v31.yaml \
+            --docs tests/fixtures/docs \
+            --exclude "v1/**" \
+            --dry-run > /dev/null
+          rm -rf "$SMOKE_DIR" "$TARBALL"
+
       - name: Build VitePress docs
+        if: matrix.primary
         run: npm run docs:build

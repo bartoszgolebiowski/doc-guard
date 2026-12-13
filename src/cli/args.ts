@@ -40,7 +40,7 @@ export class CliArgumentError extends Error {
   }
 }
 
-export const CLI_USAGE = `DocGuard — OpenAPI Documentation Truth Linter (Agentic MVP 0)
+export const CLI_USAGE = `DocGuard — OpenAPI Documentation Truth Linter
 
 Usage:
   docguard scan --spec <path> --docs <path> [options]
@@ -72,6 +72,9 @@ Environment (for live semantic verification):
   DOCGUARD_API_KEY           API key for your OpenAI-compatible LLM provider
   DOCGUARD_BASE_URL          Optional base URL (default: https://api.openai.com/v1)
   DOCGUARD_MODEL             Optional model name (default: gpt-4o-mini)
+  DOCGUARD_FALLBACK_MODEL    Optional fallback model used on final retry
+  DOCGUARD_TIMEOUT_MS        Optional per-request timeout in ms (default: 60000)
+  DOCGUARD_MAX_RETRIES       Optional max retries on 429/5xx/network errors (default: 3)
 
 Exit Codes:
   0  Clean (no confirmed drift, or --dry-run succeeded)

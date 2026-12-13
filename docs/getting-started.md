@@ -70,6 +70,18 @@ DOCGUARD_BASE_URL=http://localhost:4000/v1
 DOCGUARD_MODEL=bedrock/anthropic.claude-3-5-sonnet-20241022-v2:0
 ```
 
+### Recommended Models & CI Cost Guidance
+
+For fast, predictable CI runs, prefer **non-reasoning structured-output models** over heavy chain-of-thought reasoning models:
+
+| Model Class | Examples | Typical Output / Pair | Best For |
+| --- | --- | --- | --- |
+| **Fast Structured (Recommended)** | `gpt-4o-mini`, `claude-3-5-haiku`, `gemini-2.5-flash` | ~250–600 tokens | Everyday PR gating (`agentic` mode) |
+| **Frontier Structured** | `gpt-4.1`, `claude-sonnet-4` | ~300–700 tokens | Complex multi-step `--deep` investigations |
+| **Reasoning Models (Avoid in CI)** | `o3-mini`, `*-thinking`, `muse-ember` | ~3,000–7,000+ tokens | Hidden thinking tokens inflate CI latency and output cost 5–10× |
+
+Always pair CI runs with `--base-spec` (0 contract changes = 0 AI calls) and `--max-tokens 100000` as a hard FinOps circuit breaker.
+
 ## Step 3: Run a Live Agentic Audit
 
 Node.js 20.6+ loads `.env` natively via `--env-file=.env`:

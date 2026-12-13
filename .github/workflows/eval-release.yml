@@ -1,0 +1,62 @@
+name: Golden Eval Gate
+
+on:
+  workflow_dispatch:
+    inputs:
+      tier:
+        description: "Evaluation tier to execute"
+        required: true
+        default: "release"
+        type: choice
+        options:
+          - smoke
+          - release
+      retries:
+        description: "Retries per case for transient LLM rate limits"
+        required: true
+        default: "1"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  eval:
+    name: Boolean Golden Eval (${{ inputs.tier }})
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Install & build
+        run: |
+          npm ci
+          npm run build
+
+      - name: Run Boolean Golden Eval Suite
+        env:
+          DOCGUARD_API_KEY: ${{ secrets.DOCGUARD_API_KEY }}
+          DOCGUARD_BASE_URL: ${{ vars.DOCGUARD_BASE_URL }}
+          DOCGUARD_MODEL: ${{ vars.DOCGUARD_MODEL }}
+          EVAL_TIER: ${{ inputs.tier }}
+          EVAL_RETRIES: ${{ inputs.retries }}
+        run: |
+          if [ -z "$DOCGUARD_API_KEY" ]; then
+            echo "::error::Set DOCGUARD_API_KEY in repository secrets to run the live golden eval suite."
+            exit 1
+          fi
+          node scripts/eval-golden.mjs --tier "$EVAL_TIER" --retries "$EVAL_RETRIES"
+
+      - name: Upload eval results & diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: docguard-eval-${{ inputs.tier }}
+          path: eval-results/
+          if-no-files-found: ignore

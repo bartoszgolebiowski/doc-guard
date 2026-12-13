@@ -90,10 +90,12 @@ runs:
     - name: Install & build DocGuard
       if: steps.label-check.outputs.skipped != 'true'
       shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
       run: |
-        if [ ! -f "${{ github.action_path }}/dist/cli/index.js" ]; then
-          npm --prefix "${{ github.action_path }}" ci --ignore-scripts
-          npm --prefix "${{ github.action_path }}" run build
+        if [ ! -f "$ACTION_PATH/dist/cli/index.js" ]; then
+          npm --prefix "$ACTION_PATH" ci --ignore-scripts --no-audit --no-fund
+          npm --prefix "$ACTION_PATH" run build
         fi
 
     - name: Prepare base OpenAPI worktree (when base-spec omitted)
@@ -130,6 +132,7 @@ runs:
       if: steps.label-check.outputs.skipped != 'true'
       shell: bash
       env:
+        ACTION_PATH: ${{ github.action_path }}
         INPUT_SPEC: ${{ inputs.spec }}
         BASE_SPEC_PATH: ${{ steps.base-spec.outputs.path }}
         INPUT_DOCS: ${{ inputs.docs }}
@@ -142,7 +145,7 @@ runs:
       run: |
         COMMENT_FILE="${RUNNER_TEMP:-/tmp}/docguard-pr-comment.md"
         ARGS=(
-          "${{ github.action_path }}/dist/cli/index.js"
+          "$ACTION_PATH/dist/cli/index.js"
           "scan"
           "--spec" "$INPUT_SPEC"
           "--docs" "$INPUT_DOCS"
@@ -191,8 +194,10 @@ runs:
     - name: Cleanup base worktree
       if: always() && steps.base-spec.outputs.worktree != ''
       shell: bash
+      env:
+        WORKTREE_DIR: ${{ steps.base-spec.outputs.worktree }}
       run: |
-        git worktree remove --force "${{ steps.base-spec.outputs.worktree }}" >/dev/null 2>&1 || rm -rf "${{ steps.base-spec.outputs.worktree }}"
+        git worktree remove --force "$WORKTREE_DIR" >/dev/null 2>&1 || rm -rf "$WORKTREE_DIR"
 
     - name: Upsert idempotent PR comment
       if: steps.label-check.outputs.skipped != 'true' && inputs.post-comment == 'true' && github.event_name == 'pull_request'

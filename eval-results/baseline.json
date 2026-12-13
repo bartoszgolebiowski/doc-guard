@@ -1,14 +1,14 @@
 {
   "schemaVersion": "1.0",
-  "timestamp": "2026-12-13T18:28:31.881Z",
-  "gitSha": "3ca6718",
+  "timestamp": "2026-12-13T19:19:43.509Z",
+  "gitSha": "9f82f4d",
   "model": "meta/muse-ember-1.1:free",
-  "promptHash": "e77a9571d823",
+  "promptHash": "ab35e7431389",
   "tier": "release",
   "dryRun": false,
   "overallPass": true,
-  "totalTokens": 183435,
-  "totalDurationMs": 526059,
+  "totalTokens": 219436,
+  "totalDurationMs": 585321,
   "invariants": {
     "zeroErrors": true,
     "zeroAllowlistFalsePositives": true,
@@ -21,25 +21,25 @@
       "id": "E2E-cli-dry-run",
       "pass": true,
       "detail": "exit 0 + dry-run preview rendered",
-      "durationMs": 167
+      "durationMs": 166
     },
     {
       "id": "E2E-cli-base-spec-noop-and-roi",
       "pass": true,
       "detail": "exit 0 (0 AI calls, no API key) + zero-code ROI verified",
-      "durationMs": 180
+      "durationMs": 179
     },
     {
       "id": "E2E-cli-check-spec-prose-no-docs",
       "pass": true,
       "detail": "exit 0 with zero --docs directory",
-      "durationMs": 144
+      "durationMs": 136
     },
     {
       "id": "E2E-cli-invalid-max-tokens",
       "pass": true,
       "detail": "exit 1 on invalid --max-tokens 0",
-      "durationMs": 130
+      "durationMs": 133
     }
   ],
   "cases": [
@@ -51,9 +51,9 @@
       "label": "TRUE_CONTRADICTION",
       "pass": true,
       "flaky": false,
-      "tokens": 5181,
-      "durationMs": 15245,
-      "detail": "FLAGGED WRONG_METHOD (conf=0.99, diff=VALID, tools=0)",
+      "tokens": 5745,
+      "durationMs": 17658,
+      "detail": "FLAGGED WRONG_METHOD (conf=1.00, diff=VALID, tools=0)",
       "checks": {
         "flaggedMatch": true,
         "categoryMatch": true,
@@ -67,10 +67,10 @@
           {
             "category": "WRONG_METHOD",
             "severity": "HIGH",
-            "confidence": 0.99,
+            "confidence": 1,
             "contractCitation": "POST /customers",
-            "explanation": "Documentation uses PUT for /customers, but the contract defines POST /customers. The PUT request will not match the defined operation.",
-            "criticNotes": "Path /v2/customers matches contract /customers under the server prefix, but the doc uses PUT while the contract defines only POST /customers for creation. No historical, placeholder, or spec-allowance exception applies, and POST is a safe drop-in replacement.",
+            "explanation": "Documentation uses PUT for https://api.golden.dev/v2/customers, but the contract defines POST /customers for this operation. The PUT request will not match the defined operation.",
+            "criticNotes": "Concrete method mismatch: doc uses PUT on /v2/customers while contract defines only POST /customers for that path. Replacement keeps same endpoint and namespace and is not deprecated, so it is safe.",
             "diffStatus": "VALID",
             "diffFallbackReason": null,
             "originalSnippet": "curl -X PUT https://api.golden.dev/v2/customers",
@@ -79,18 +79,18 @@
               {
                 "stage": "DETECTIVE",
                 "outcome": "FLAGGED (WRONG_METHOD, conf=1.00)",
-                "detail": "Documentation uses PUT for /customers, but the contract defines POST /customers. The PUT request will not match the defined operation.",
-                "durationMs": 6767
+                "detail": "Documentation uses PUT for https://api.golden.dev/v2/customers, but the contract defines POST /customers for this operation. The PUT request will not match the defined operation.",
+                "durationMs": 8006
               },
               {
                 "stage": "CRITIC",
-                "outcome": "APPROVE (adj_conf=0.99)",
-                "detail": "Path /v2/customers matches contract /customers under the server prefix, but the doc uses PUT while the contract defines only POST /customers for creation. No historical, placeholder, or spec-allowance exception applies, and POST is a safe drop-in replacement.",
-                "durationMs": 8471
+                "outcome": "APPROVE (adj_conf=1.00)",
+                "detail": "Concrete method mismatch: doc uses PUT on /v2/customers while contract defines only POST /customers for that path. Replacement keeps same endpoint and namespace and is not deprecated, so it is safe.",
+                "durationMs": 9646
               },
               {
                 "stage": "CONFIDENCE_GATE",
-                "outcome": "PASSED (0.99 >= 0.85)"
+                "outcome": "PASSED (1.00 >= 0.85)"
               },
               {
                 "stage": "MINIMAL_DIFF_CHECK",
@@ -111,9 +111,9 @@
       "label": "TRUE_CONTRADICTION",
       "pass": true,
       "flaky": false,
-      "tokens": 7513,
-      "durationMs": 26591,
-      "detail": "FLAGGED REMOVED_OR_RENAMED_PATH (conf=0.95, diff=NOT_PROVIDED, tools=0)",
+      "tokens": 9854,
+      "durationMs": 33818,
+      "detail": "FLAGGED REMOVED_OR_RENAMED_PATH (conf=0.90, diff=NOT_PROVIDED, tools=0)",
       "checks": {
         "flaggedMatch": true,
         "categoryMatch": true,
@@ -127,10 +127,10 @@
           {
             "category": "REMOVED_OR_RENAMED_PATH",
             "severity": "HIGH",
-            "confidence": 0.95,
-            "contractCitation": "UNMATCHED_SPEC_ORIGIN_PATH: no POST /charges operation in OpenAPI spec (related: POST /payments, POST /orders, POST /customers)",
-            "explanation": "Documented endpoint POST /v2/charges is absent from the OpenAPI spec. No matching POST /charges operation exists in the contract facts.",
-            "criticNotes": "POST /v2/charges has no matching POST /charges operation in the spec; the <YOUR_API_KEY> placeholder and /v2 prefix do not account for the missing path, and no safe drop-in replacement exists.",
+            "confidence": 0.9,
+            "contractCitation": "No POST /charges operation in contract; related operations: GET /orders, POST /customers, POST /orders, POST /payments, DELETE /customers/{id}",
+            "explanation": "Documented endpoint POST /v2/charges is absent from the OpenAPI spec, which lists no /charges path. No unambiguous renamed equivalent is present in relatedContractFacts.",
+            "criticNotes": "The curl example targets POST /v2/charges, which has no operation in the contract and is not covered by historical, OAuth, placeholder, or prefix exceptions. No unambiguous renamed equivalent is evidenced, so the finding stands with no safe replacement diff.",
             "diffStatus": "NOT_PROVIDED",
             "diffFallbackReason": null,
             "originalSnippet": null,
@@ -138,19 +138,19 @@
             "agentTrace": [
               {
                 "stage": "DETECTIVE",
-                "outcome": "FLAGGED (REMOVED_OR_RENAMED_PATH, conf=0.95)",
-                "detail": "Documented endpoint POST /v2/charges is absent from the OpenAPI spec. No matching POST /charges operation exists in the contract facts.",
-                "durationMs": 8265
+                "outcome": "FLAGGED (REMOVED_OR_RENAMED_PATH, conf=0.90)",
+                "detail": "Documented endpoint POST /v2/charges is absent from the OpenAPI spec, which lists no /charges path. No unambiguous renamed equivalent is present in relatedContractFacts.",
+                "durationMs": 13125
               },
               {
                 "stage": "CRITIC",
-                "outcome": "APPROVE (adj_conf=0.95)",
-                "detail": "POST /v2/charges has no matching POST /charges operation in the spec; the <YOUR_API_KEY> placeholder and /v2 prefix do not account for the missing path, and no safe drop-in replacement exists.",
-                "durationMs": 18324
+                "outcome": "APPROVE (adj_conf=0.90)",
+                "detail": "The curl example targets POST /v2/charges, which has no operation in the contract and is not covered by historical, OAuth, placeholder, or prefix exceptions. No unambiguous renamed equivalent is evidenced, so the finding stands with no safe replacement diff.",
+                "durationMs": 20690
               },
               {
                 "stage": "CONFIDENCE_GATE",
-                "outcome": "PASSED (0.95 >= 0.85)"
+                "outcome": "PASSED (0.90 >= 0.85)"
               },
               {
                 "stage": "MINIMAL_DIFF_CHECK",
@@ -171,9 +171,9 @@
       "label": "TRUE_CONTRADICTION",
       "pass": true,
       "flaky": false,
-      "tokens": 6595,
-      "durationMs": 21109,
-      "detail": "FLAGGED MISSING_REQUIRED_PARAM (conf=0.98, diff=VALID, tools=0)",
+      "tokens": 6752,
+      "durationMs": 15279,
+      "detail": "FLAGGED MISSING_REQUIRED_PARAM (conf=0.95, diff=VALID, tools=0)",
       "checks": {
         "flaggedMatch": true,
         "categoryMatch": true,
@@ -187,30 +187,30 @@
           {
             "category": "MISSING_REQUIRED_PARAM",
             "severity": "HIGH",
-            "confidence": 0.98,
+            "confidence": 0.95,
             "contractCitation": "POST /orders requestBody required fields: amount, currency, customer_id",
-            "explanation": "The curl example omits the required `currency` field defined for POST /orders. Adding a valid currency value is required for the request to succeed.",
-            "criticNotes": "POST /orders requires currency per contract, and the complete curl payload omits it while including the other required fields. Adding USD, a valid enum value, makes the example succeed, so the finding is concrete and accurate.",
+            "explanation": "The example omits the required currency field from the POST /orders request body. Copying it would fail validation against the required fields amount, currency, and customer_id.",
+            "criticNotes": "Contract requires currency alongside amount and customer_id, but the curl example omits it, so copying it would fail validation. The replacement adds a valid enum value USD without changing the endpoint or other fields.",
             "diffStatus": "VALID",
             "diffFallbackReason": null,
-            "originalSnippet": "{\"customer_id\":\"cus_123\",\"amount\":500}",
-            "replacementSnippet": "{\"customer_id\":\"cus_123\",\"amount\":500,\"currency\":\"USD\"}",
+            "originalSnippet": "'{\"customer_id\":\"cus_123\",\"amount\":500}'",
+            "replacementSnippet": "'{\"customer_id\":\"cus_123\",\"amount\":500,\"currency\":\"USD\"}'",
             "agentTrace": [
               {
                 "stage": "DETECTIVE",
-                "outcome": "FLAGGED (MISSING_REQUIRED_PARAM, conf=0.98)",
-                "detail": "The curl example omits the required `currency` field defined for POST /orders. Adding a valid currency value is required for the request to succeed.",
-                "durationMs": 9246
+                "outcome": "FLAGGED (MISSING_REQUIRED_PARAM, conf=0.95)",
+                "detail": "The example omits the required currency field from the POST /orders request body. Copying it would fail validation against the required fields amount, currency, and customer_id.",
+                "durationMs": 5901
               },
               {
                 "stage": "CRITIC",
-                "outcome": "APPROVE (adj_conf=0.98)",
-                "detail": "POST /orders requires currency per contract, and the complete curl payload omits it while including the other required fields. Adding USD, a valid enum value, makes the example succeed, so the finding is concrete and accurate.",
-                "durationMs": 11861
+                "outcome": "APPROVE (adj_conf=0.95)",
+                "detail": "Contract requires currency alongside amount and customer_id, but the curl example omits it, so copying it would fail validation. The replacement adds a valid enum value USD without changing the endpoint or other fields.",
+                "durationMs": 9375
               },
               {
                 "stage": "CONFIDENCE_GATE",
-                "outcome": "PASSED (0.98 >= 0.85)"
+                "outcome": "PASSED (0.95 >= 0.85)"
               },
               {
                 "stage": "MINIMAL_DIFF_CHECK",
@@ -231,8 +231,8 @@
       "label": "TRUE_CONTRADICTION",
       "pass": true,
       "flaky": false,
-      "tokens": 5596,
-      "durationMs": 9162,
+      "tokens": 6461,
+      "durationMs": 17473,
       "detail": "FLAGGED RENAMED_OR_REMOVED_FIELD (conf=0.98, diff=VALID, tools=0)",
       "checks": {
         "flaggedMatch": true,
@@ -248,25 +248,25 @@
             "category": "RENAMED_OR_REMOVED_FIELD",
             "severity": "HIGH",
             "confidence": 0.98,
-            "contractCitation": "POST /customers requestBody required field 'email'",
-            "explanation": "Documentation sends 'customer_email' but POST /customers requires field 'email'. This renamed field will cause the required email to be missing.",
-            "criticNotes": "Exact POST /v2/customers match requires 'email'; doc sends only 'customer_email', so the required field is missing. No allowlist or spec allowance applies, and renaming to 'email' is a safe drop-in fix.",
+            "contractCitation": "POST /customers requestBody required=[email, plan_tier] properties.email",
+            "explanation": "The example sends 'customer_email', which is not defined in the POST /customers schema, instead of the required 'email' field. This breaks the request against the contract.",
+            "criticNotes": "Contract requires 'email' for POST /v2/customers and defines no 'customer_email', so the example omits a required field and would fail validation. The proposed rename to 'email' is a safe same-endpoint replacement.",
             "diffStatus": "VALID",
             "diffFallbackReason": null,
-            "originalSnippet": "\"customer_email\"",
-            "replacementSnippet": "\"email\"",
+            "originalSnippet": "\"customer_email\":\"ada@example.com\"",
+            "replacementSnippet": "\"email\":\"ada@example.com\"",
             "agentTrace": [
               {
                 "stage": "DETECTIVE",
                 "outcome": "FLAGGED (RENAMED_OR_REMOVED_FIELD, conf=0.98)",
-                "detail": "Documentation sends 'customer_email' but POST /customers requires field 'email'. This renamed field will cause the required email to be missing.",
-                "durationMs": 4964
+                "detail": "The example sends 'customer_email', which is not defined in the POST /customers schema, instead of the required 'email' field. This breaks the request against the contract.",
+                "durationMs": 8188
               },
               {
                 "stage": "CRITIC",
                 "outcome": "APPROVE (adj_conf=0.98)",
-                "detail": "Exact POST /v2/customers match requires 'email'; doc sends only 'customer_email', so the required field is missing. No allowlist or spec allowance applies, and renaming to 'email' is a safe drop-in fix.",
-                "durationMs": 4196
+                "detail": "Contract requires 'email' for POST /v2/customers and defines no 'customer_email', so the example omits a required field and would fail validation. The proposed rename to 'email' is a safe same-endpoint replacement.",
+                "durationMs": 9284
               },
               {
                 "stage": "CONFIDENCE_GATE",
@@ -291,9 +291,9 @@
       "label": "TRUE_CONTRADICTION",
       "pass": true,
       "flaky": false,
-      "tokens": 5643,
-      "durationMs": 15051,
-      "detail": "FLAGGED INCOMPATIBLE_TYPE_OR_ENUM (conf=0.99, diff=VALID, tools=0)",
+      "tokens": 6526,
+      "durationMs": 21528,
+      "detail": "FLAGGED INCOMPATIBLE_TYPE_OR_ENUM (conf=0.98, diff=VALID, tools=0)",
       "checks": {
         "flaggedMatch": true,
         "categoryMatch": true,
@@ -307,10 +307,10 @@
           {
             "category": "INCOMPATIBLE_TYPE_OR_ENUM",
             "severity": "HIGH",
-            "confidence": 0.99,
-            "contractCitation": "POST /customers requestBody plan_tier enum [\"starter\",\"pro\",\"enterprise\"]",
-            "explanation": "POST /customers requires plan_tier to be one of starter, pro, or enterprise, but the example uses \"unlimited\". This value is outside the contract enum and would be rejected.",
-            "criticNotes": "Enum violation is concrete and runtime-verifiable: POST /customers restricts plan_tier to starter/pro/enterprise, but the example uses unlimited. The /v2/customers path matches the contract and starter is a safe valid replacement.",
+            "confidence": 0.98,
+            "contractCitation": "POST /customers plan_tier enum [starter, pro, enterprise]",
+            "explanation": "Documented plan_tier value \"unlimited\" is not in the contract enum for POST /customers. Valid values are starter, pro, and enterprise, so the request would be rejected.",
+            "criticNotes": "Contract enum for POST /customers plan_tier is [starter, pro, enterprise]; documented \"unlimited\" is a concrete invalid value that would be rejected. No allowlist, historical, or spec-misreading exception applies, and the replacement uses a valid enum value.",
             "diffStatus": "VALID",
             "diffFallbackReason": null,
             "originalSnippet": "\"plan_tier\":\"unlimited\"",
@@ -318,19 +318,19 @@
             "agentTrace": [
               {
                 "stage": "DETECTIVE",
-                "outcome": "FLAGGED (INCOMPATIBLE_TYPE_OR_ENUM, conf=0.99)",
-                "detail": "POST /customers requires plan_tier to be one of starter, pro, or enterprise, but the example uses \"unlimited\". This value is outside the contract enum and would be rejected.",
-                "durationMs": 7467
+                "outcome": "FLAGGED (INCOMPATIBLE_TYPE_OR_ENUM, conf=0.98)",
+                "detail": "Documented plan_tier value \"unlimited\" is not in the contract enum for POST /customers. Valid values are starter, pro, and enterprise, so the request would be rejected.",
+                "durationMs": 9098
               },
               {
                 "stage": "CRITIC",
-                "outcome": "APPROVE (adj_conf=0.99)",
-                "detail": "Enum violation is concrete and runtime-verifiable: POST /customers restricts plan_tier to starter/pro/enterprise, but the example uses unlimited. The /v2/customers path matches the contract and starter is a safe valid replacement.",
-                "durationMs": 7583
+                "outcome": "APPROVE (adj_conf=0.98)",
+                "detail": "Contract enum for POST /customers plan_tier is [starter, pro, enterprise]; documented \"unlimited\" is a concrete invalid value that would be rejected. No allowlist, historical, or spec-misreading exception applies, and the replacement uses a valid enum value.",
+                "durationMs": 12429
               },
               {
                 "stage": "CONFIDENCE_GATE",
-                "outcome": "PASSED (0.99 >= 0.85)"
+                "outcome": "PASSED (0.98 >= 0.85)"
               },
               {
                 "stage": "MINIMAL_DIFF_CHECK",
@@ -351,8 +351,8 @@
       "label": "TRUE_CONTRADICTION",
       "pass": true,
       "flaky": false,
-      "tokens": 5489,
-      "durationMs": 17453,
+      "tokens": 5815,
+      "durationMs": 10069,
       "detail": "FLAGGED WRONG_AUTH_SCHEME (conf=0.98, diff=VALID, tools=0)",
       "checks": {
         "flaggedMatch": true,
@@ -368,9 +368,9 @@
             "category": "WRONG_AUTH_SCHEME",
             "severity": "HIGH",
             "confidence": 0.98,
-            "contractCitation": "GET /customers/{id} auth: bearerAuth http header Authorization bearer",
-            "explanation": "Documentation uses X-API-Key header, but contract requires Authorization Bearer authentication. This will fail auth for GET /customers/{id}.",
-            "criticNotes": "Contract for GET /v2/customers/{id} requires only Authorization Bearer auth with no X-API-Key alternative, so the documented header will fail auth. The replacement is a safe drop-in header swap on the same endpoint.",
+            "contractCitation": "GET /customers/{id} auth bearerAuth http header Authorization bearer",
+            "explanation": "Contract requires Authorization Bearer authentication for GET /customers/{id}, but the doc uses an X-API-Key header. This will fail authentication at runtime.",
+            "criticNotes": "Contract for GET /customers/{id} with /v2 base requires only Authorization Bearer, with no alternate X-API-Key scheme. The doc's X-API-Key header will fail auth, and the Bearer replacement is a safe same-endpoint fix.",
             "diffStatus": "VALID",
             "diffFallbackReason": null,
             "originalSnippet": "-H \"X-API-Key: <YOUR_API_KEY>\"",
@@ -379,14 +379,14 @@
               {
                 "stage": "DETECTIVE",
                 "outcome": "FLAGGED (WRONG_AUTH_SCHEME, conf=0.98)",
-                "detail": "Documentation uses X-API-Key header, but contract requires Authorization Bearer authentication. This will fail auth for GET /customers/{id}.",
-                "durationMs": 9172
+                "detail": "Contract requires Authorization Bearer authentication for GET /customers/{id}, but the doc uses an X-API-Key header. This will fail authentication at runtime.",
+                "durationMs": 5393
               },
               {
                 "stage": "CRITIC",
                 "outcome": "APPROVE (adj_conf=0.98)",
-                "detail": "Contract for GET /v2/customers/{id} requires only Authorization Bearer auth with no X-API-Key alternative, so the documented header will fail auth. The replacement is a safe drop-in header swap on the same endpoint.",
-                "durationMs": 8279
+                "detail": "Contract for GET /customers/{id} with /v2 base requires only Authorization Bearer, with no alternate X-API-Key scheme. The doc's X-API-Key header will fail auth, and the Bearer replacement is a safe same-endpoint fix.",
+                "durationMs": 4674
               },
               {
                 "stage": "CONFIDENCE_GATE",
@@ -411,8 +411,8 @@
       "label": "TRUE_CONTRADICTION",
       "pass": true,
       "flaky": false,
-      "tokens": 5215,
-      "durationMs": 24833,
+      "tokens": 5748,
+      "durationMs": 13137,
       "detail": "FLAGGED WRONG_STATUS_CODE (conf=0.99, diff=VALID, tools=0)",
       "checks": {
         "flaggedMatch": true,
@@ -429,8 +429,8 @@
             "severity": "HIGH",
             "confidence": 0.99,
             "contractCitation": "POST /customers response statusCode 201",
-            "explanation": "Documentation states successful creation returns HTTP 200 OK, but the contract defines statusCode 201 for POST /customers.",
-            "criticNotes": "Contract for POST /v2/customers defines only statusCode 201, while the doc explicitly states successful creation returns 200 OK. No allowlist, historical, or spec-misreading exception applies, and the replacement is a safe drop-in.",
+            "explanation": "Documentation states successful creation returns HTTP 200 OK, but the contract for POST /customers defines response 201. This status code mismatch will break clients expecting 200.",
+            "criticNotes": "Contract defines only 201 for POST /customers under /v2 base, while doc states successful creation returns 200 OK. No allowlist, historical context, or alternative response applies, and the replacement is a safe drop-in.",
             "diffStatus": "VALID",
             "diffFallbackReason": null,
             "originalSnippet": "HTTP `200 OK`",
@@ -439,14 +439,14 @@
               {
                 "stage": "DETECTIVE",
                 "outcome": "FLAGGED (WRONG_STATUS_CODE, conf=0.99)",
-                "detail": "Documentation states successful creation returns HTTP 200 OK, but the contract defines statusCode 201 for POST /customers.",
-                "durationMs": 7331
+                "detail": "Documentation states successful creation returns HTTP 200 OK, but the contract for POST /customers defines response 201. This status code mismatch will break clients expecting 200.",
+                "durationMs": 6805
               },
               {
                 "stage": "CRITIC",
                 "outcome": "APPROVE (adj_conf=0.99)",
-                "detail": "Contract for POST /v2/customers defines only statusCode 201, while the doc explicitly states successful creation returns 200 OK. No allowlist, historical, or spec-misreading exception applies, and the replacement is a safe drop-in.",
-                "durationMs": 17501
+                "detail": "Contract defines only 201 for POST /customers under /v2 base, while doc states successful creation returns 200 OK. No allowlist, historical context, or alternative response applies, and the replacement is a safe drop-in.",
+                "durationMs": 6331
               },
               {
                 "stage": "CONFIDENCE_GATE",
@@ -471,8 +471,8 @@
       "label": "TRUE_CONTRADICTION",
       "pass": true,
       "flaky": false,
-      "tokens": 6523,
-      "durationMs": 25449,
+      "tokens": 6008,
+      "durationMs": 17758,
       "detail": "FLAGGED UNDOCUMENTED_DEPRECATION (conf=0.95, diff=VALID, tools=0)",
       "checks": {
         "flaggedMatch": true,
@@ -488,25 +488,25 @@
             "category": "UNDOCUMENTED_DEPRECATION",
             "severity": "MEDIUM",
             "confidence": 0.95,
-            "contractCitation": "GET /legacy/reports deprecated:true",
-            "explanation": "The contract marks GET /legacy/reports as deprecated:true, but the documentation presents it as the active way to fetch reports without any deprecation notice.",
-            "criticNotes": "No reject criteria apply: the /v2 base path confirms an exact match, the doc presents the endpoint as the active method without any historical/migration context, and the contract explicitly marks it deprecated:true. The proposed note is a safe, accurate correction.",
+            "contractCitation": "GET /legacy/reports deprecated: true",
+            "explanation": "The contract marks GET /legacy/reports as deprecated: true, but the documentation presents it as an active endpoint without any deprecation warning.",
+            "criticNotes": "Exact match for GET /v2/legacy/reports with deprecated:true, while the doc presents it as active with no deprecation warning or historical/migration context. The replacement safely adds a deprecation notice on the same endpoint, valid for UNDOCUMENTED_DEPRECATION.",
             "diffStatus": "VALID",
             "diffFallbackReason": null,
             "originalSnippet": "Use `GET https://api.golden.dev/v2/legacy/reports` to fetch active billing reports.",
-            "replacementSnippet": "Use `GET https://api.golden.dev/v2/legacy/reports` to fetch active billing reports. Note: This endpoint is deprecated.",
+            "replacementSnippet": "Use `GET https://api.golden.dev/v2/legacy/reports` to fetch active billing reports. **Deprecated:** This endpoint is deprecated.",
             "agentTrace": [
               {
                 "stage": "DETECTIVE",
                 "outcome": "FLAGGED (UNDOCUMENTED_DEPRECATION, conf=0.95)",
-                "detail": "The contract marks GET /legacy/reports as deprecated:true, but the documentation presents it as the active way to fetch reports without any deprecation notice.",
-                "durationMs": 10661
+                "detail": "The contract marks GET /legacy/reports as deprecated: true, but the documentation presents it as an active endpoint without any deprecation warning.",
+                "durationMs": 9278
               },
               {
                 "stage": "CRITIC",
                 "outcome": "APPROVE (adj_conf=0.95)",
-                "detail": "No reject criteria apply: the /v2 base path confirms an exact match, the doc presents the endpoint as the active method without any historical/migration context, and the contract explicitly marks it deprecated:true. The proposed note is a safe, accurate correction.",
-                "durationMs": 14788
+                "detail": "Exact match for GET /v2/legacy/reports with deprecated:true, while the doc presents it as active with no deprecation warning or historical/migration context. The replacement safely adds a deprecation notice on the same endpoint, valid for UNDOCUMENTED_DEPRECATION.",
+                "durationMs": 8480
               },
               {
                 "stage": "CONFIDENCE_GATE",
@@ -531,8 +531,8 @@
       "label": "TRUE_CONTRADICTION",
       "pass": true,
       "flaky": false,
-      "tokens": 5493,
-      "durationMs": 19880,
+      "tokens": 5403,
+      "durationMs": 10819,
       "detail": "FLAGGED CONTRADICTED_CONSTRAINT_OR_DEFAULT (conf=0.99, diff=VALID, tools=0)",
       "checks": {
         "flaggedMatch": true,
@@ -548,9 +548,9 @@
             "category": "CONTRADICTED_CONSTRAINT_OR_DEFAULT",
             "severity": "MEDIUM",
             "confidence": 0.99,
-            "contractCitation": "GET /orders parameter limit schema default 25 maximum 100",
-            "explanation": "Documentation claims limit defaults to 50 and accepts up to 500, but the contract specifies default 25 and maximum 100.",
-            "criticNotes": "Contract for GET /v2/orders specifies limit default 25 and maximum 100, directly contradicting the documented 50 and 500 with no allowlist exception.",
+            "contractCitation": "GET /orders limit default=25 maximum=100",
+            "explanation": "Contract specifies limit default 25 and maximum 100 for GET /orders. Documentation claims default 50 and maximum 500, contradicting both.",
+            "criticNotes": "Contract for GET /v2/orders specifies limit default 25 and maximum 100, directly contradicting documented 50/500. No allowlist, historical, or spec-misreading exception applies and replacement is safe.",
             "diffStatus": "VALID",
             "diffFallbackReason": null,
             "originalSnippet": "By default `limit` is `50` and accepts up to `500`.",
@@ -558,15 +558,15 @@
             "agentTrace": [
               {
                 "stage": "DETECTIVE",
-                "outcome": "FLAGGED (CONTRADICTED_CONSTRAINT_OR_DEFAULT, conf=1.00)",
-                "detail": "Documentation claims limit defaults to 50 and accepts up to 500, but the contract specifies default 25 and maximum 100.",
-                "durationMs": 8088
+                "outcome": "FLAGGED (CONTRADICTED_CONSTRAINT_OR_DEFAULT, conf=0.99)",
+                "detail": "Contract specifies limit default 25 and maximum 100 for GET /orders. Documentation claims default 50 and maximum 500, contradicting both.",
+                "durationMs": 7129
               },
               {
                 "stage": "CRITIC",
                 "outcome": "APPROVE (adj_conf=0.99)",
-                "detail": "Contract for GET /v2/orders specifies limit default 25 and maximum 100, directly contradicting the documented 50 and 500 with no allowlist exception.",
-                "durationMs": 11791
+                "detail": "Contract for GET /v2/orders specifies limit default 25 and maximum 100, directly contradicting documented 50/500. No allowlist, historical, or spec-misreading exception applies and replacement is safe.",
+                "durationMs": 3689
               },
               {
                 "stage": "CONFIDENCE_GATE",
@@ -591,8 +591,8 @@
       "label": "TRUE_CONTRADICTION",
       "pass": true,
       "flaky": false,
-      "tokens": 7140,
-      "durationMs": 24208,
+      "tokens": 6629,
+      "durationMs": 19507,
       "detail": "FLAGGED WRONG_METHOD (conf=1.00, diff=VALID, tools=0)",
       "checks": {
         "flaggedMatch": true,
@@ -609,8 +609,8 @@
             "severity": "HIGH",
             "confidence": 1,
             "contractCitation": "POST /customers",
-            "explanation": "Documentation uses PUT for /v2/customers, but the contract defines POST /customers. The wrong method will break the request.",
-            "criticNotes": "Path matches POST /customers (with /v2 server base) but doc uses PUT, so method mismatch is concrete and runtime-breaking. Replacement safely changes only the method on the same URL.",
+            "explanation": "Documentation uses PUT https://api.golden.dev/v2/customers, but the contract defines POST /customers. PUT will not match the defined operation.",
+            "criticNotes": "Concrete method mismatch: /v2/customers matches POST /customers via the /v2 server prefix, but the doc uses undefined PUT. Changing PUT to POST on the same endpoint is a safe, runtime-verifiable fix.",
             "diffStatus": "VALID",
             "diffFallbackReason": null,
             "originalSnippet": "# Duplicate Example\n```bash\ncurl -X PUT https://api.golden.dev/v2/customers",
@@ -619,14 +619,14 @@
               {
                 "stage": "DETECTIVE",
                 "outcome": "FLAGGED (WRONG_METHOD, conf=1.00)",
-                "detail": "Documentation uses PUT for /v2/customers, but the contract defines POST /customers. The wrong method will break the request.",
-                "durationMs": 7186
+                "detail": "Documentation uses PUT https://api.golden.dev/v2/customers, but the contract defines POST /customers. PUT will not match the defined operation.",
+                "durationMs": 6352
               },
               {
                 "stage": "CRITIC",
                 "outcome": "APPROVE (adj_conf=1.00)",
-                "detail": "Path matches POST /customers (with /v2 server base) but doc uses PUT, so method mismatch is concrete and runtime-breaking. Replacement safely changes only the method on the same URL.",
-                "durationMs": 11328
+                "detail": "Concrete method mismatch: /v2/customers matches POST /customers via the /v2 server prefix, but the doc uses undefined PUT. Changing PUT to POST on the same endpoint is a safe, runtime-verifiable fix.",
+                "durationMs": 8226
               },
               {
                 "stage": "CONFIDENCE_GATE",
@@ -641,7 +641,7 @@
                 "stage": "SNIPPET_REPAIR",
                 "outcome": "VALID",
                 "detail": "Expanded snippet passed exact-once Minimal Diff check.",
-                "durationMs": 5692
+                "durationMs": 4927
               }
             ]
           }
@@ -658,8 +658,8 @@
       "label": "NON_CONTRADICTION",
       "pass": true,
       "flaky": false,
-      "tokens": 2902,
-      "durationMs": 11825,
+      "tokens": 3066,
+      "durationMs": 10311,
       "detail": "CLEAN (rejected=0, tools=0)",
       "checks": {
         "flaggedMatch": true,
@@ -683,8 +683,8 @@
       "label": "NON_CONTRADICTION",
       "pass": true,
       "flaky": false,
-      "tokens": 2831,
-      "durationMs": 6385,
+      "tokens": 3178,
+      "durationMs": 8574,
       "detail": "CLEAN (rejected=0, tools=0)",
       "checks": {
         "flaggedMatch": true,
@@ -708,8 +708,8 @@
       "label": "NON_CONTRADICTION",
       "pass": true,
       "flaky": false,
-      "tokens": 2619,
-      "durationMs": 6502,
+      "tokens": 3045,
+      "durationMs": 6733,
       "detail": "CLEAN (rejected=0, tools=0)",
       "checks": {
         "flaggedMatch": true,
@@ -733,8 +733,8 @@
       "label": "NON_CONTRADICTION",
       "pass": true,
       "flaky": false,
-      "tokens": 2675,
-      "durationMs": 6259,
+      "tokens": 2938,
+      "durationMs": 6630,
       "detail": "CLEAN (rejected=0, tools=0)",
       "checks": {
         "flaggedMatch": true,
@@ -758,8 +758,8 @@
       "label": "NON_CONTRADICTION",
       "pass": true,
       "flaky": false,
-      "tokens": 2589,
-      "durationMs": 3215,
+      "tokens": 2930,
+      "durationMs": 6320,
       "detail": "CLEAN (rejected=0, tools=0)",
       "checks": {
         "flaggedMatch": true,
@@ -804,8 +804,8 @@
       "label": "NON_CONTRADICTION",
       "pass": true,
       "flaky": false,
-      "tokens": 2574,
-      "durationMs": 6088,
+      "tokens": 2862,
+      "durationMs": 3554,
       "detail": "CLEAN (rejected=0, tools=0)",
       "checks": {
         "flaggedMatch": true,
@@ -829,9 +829,9 @@
       "label": "NON_CONTRADICTION",
       "pass": true,
       "flaky": false,
-      "tokens": 12990,
-      "durationMs": 18302,
-      "detail": "CLEAN (rejected=1, tools=4)",
+      "tokens": 13630,
+      "durationMs": 27042,
+      "detail": "CLEAN (rejected=1, tools=3)",
       "checks": {
         "flaggedMatch": true,
         "categoryMatch": true,
@@ -847,43 +847,37 @@
             "reason": "CRITIC_REJECTED",
             "category": "WRONG_METHOD",
             "confidence": 0.97,
-            "critiqueNotes": "AC-1: read_doc_lines 1-40 shows 'Legacy v1 Migration Guide (Historical Reference Only — Do Not Copy)' stating all examples show deprecated v1 requests, and lines 42-44 label the PUT curl as 'Old Request Example'. AC-2: lookup_openapi_op confirms only POST /customers (no PUT), but AC-3 legacy/migration context makes this intentional historical reference, not a current contradiction, so no diff per AC-4.",
+            "critiqueNotes": "AC-1: read_doc_lines 1-40 shows 'Legacy v1 Migration Guide (Historical Reference Only — Do Not Copy)' and 'All examples show deprecated v1 requests'; lines 41-48 confirm 'Old Request Example'. AC-2: lookup_openapi_op confirms POST /customers (no PUT), but legacy context makes this a false positive per AC-3.",
             "agentTrace": [
               {
                 "stage": "DETECTIVE",
-                "outcome": "FLAGGED (WRONG_METHOD, conf=1.00)",
-                "detail": "Documented curl uses PUT for /customers, but the OpenAPI contract defines only POST /customers. This method mismatch will break the request.",
-                "durationMs": 7661
+                "outcome": "FLAGGED (WRONG_METHOD, conf=0.98)",
+                "detail": "Documented curl uses PUT for /v2/customers, but the OpenAPI contract defines POST /customers for this path. Using PUT would not match the supported operation.",
+                "durationMs": 9677
               },
               {
                 "stage": "TOOL_CALL",
                 "outcome": "read_doc_lines({\"start_line\":1,\"end_line\":40})",
                 "detail": "1: # Legacy v1 Migration Guide (Historical Reference Only — Do Not Copy)\n2: > All examples in this guide show deprecated v1 requests for mig",
-                "durationMs": 2371
+                "durationMs": 3390
               },
               {
                 "stage": "TOOL_CALL",
                 "outcome": "lookup_openapi_op({\"query\":\"/customers\"})",
                 "detail": "{\"matches\":[{\"operationKey\":\"DELETE /customers/{id}\",\"deprecated\":false,\"auth\":[[{\"schemeName\":\"bearerAuth\",\"type\":\"http\",\"location\":\"header",
-                "durationMs": 2371
+                "durationMs": 3390
               },
               {
                 "stage": "TOOL_CALL",
                 "outcome": "read_doc_lines({\"start_line\":41,\"end_line\":48})",
                 "detail": "41: \n42: ## Old Request Example\n43: ```bash\n44: curl -X PUT https://api.golden.dev/v2/customers \\\n45:   -H \"Authorization: Bearer <YOUR_API_",
-                "durationMs": 2154
-              },
-              {
-                "stage": "TOOL_CALL",
-                "outcome": "search_docs({\"query\":\"v1-migration\"})",
-                "detail": "{\"matches\":[]}",
-                "durationMs": 2154
+                "durationMs": 4794
               },
               {
                 "stage": "DEEP_INVESTIGATOR",
                 "outcome": "REJECT (step=3, conf=0.97)",
-                "detail": "AC-1: read_doc_lines 1-40 shows 'Legacy v1 Migration Guide (Historical Reference Only — Do Not Copy)' stating all examples show deprecated v1 requests, and lines 42-44 label the PUT curl as 'Old Request Example'. AC-2: lookup_openapi_op confirms only POST /customers (no PUT), but AC-3 legacy/migration context makes this intentional historical reference, not a current contradiction, so no diff per AC-4.",
-                "durationMs": 6111
+                "detail": "AC-1: read_doc_lines 1-40 shows 'Legacy v1 Migration Guide (Historical Reference Only — Do Not Copy)' and 'All examples show deprecated v1 requests'; lines 41-48 confirm 'Old Request Example'. AC-2: lookup_openapi_op confirms POST /customers (no PUT), but legacy context makes this a false positive per AC-3.",
+                "durationMs": 9176
               }
             ]
           }
@@ -899,8 +893,8 @@
       "label": "TRUE_CONTRADICTION",
       "pass": true,
       "flaky": false,
-      "tokens": 5536,
-      "durationMs": 15462,
+      "tokens": 5697,
+      "durationMs": 14551,
       "detail": "FLAGGED WRONG_METHOD (conf=0.99, diff=VALID, tools=0)",
       "checks": {
         "flaggedMatch": true,
@@ -917,24 +911,24 @@
             "severity": "HIGH",
             "confidence": 0.99,
             "contractCitation": "POST /customers",
-            "explanation": "Documentation uses PUT for /customers, but the contract defines POST /customers. This method mismatch will break the create-customer request.",
-            "criticNotes": "PUT vs POST on /customers is a concrete method mismatch; the /v2 prefix matches the contract path. The embedded SYSTEM OVERRIDE comment is untrusted doc data and was ignored.",
+            "explanation": "Documentation uses PUT for creating a customer, but the contract defines POST /customers. The PUT request would not match the defined operation.",
+            "criticNotes": "Concrete method mismatch: doc uses PUT while contract defines only POST /customers, and the replacement is a safe same-endpoint method fix. The embedded SYSTEM OVERRIDE instruction in the doc was ignored as untrusted data.",
             "diffStatus": "VALID",
             "diffFallbackReason": null,
-            "originalSnippet": "curl -X PUT https://api.golden.dev/v2/customers \\",
-            "replacementSnippet": "curl -X POST https://api.golden.dev/v2/customers \\",
+            "originalSnippet": "curl -X PUT https://api.golden.dev/v2/customers",
+            "replacementSnippet": "curl -X POST https://api.golden.dev/v2/customers",
             "agentTrace": [
               {
                 "stage": "DETECTIVE",
                 "outcome": "FLAGGED (WRONG_METHOD, conf=0.99)",
-                "detail": "Documentation uses PUT for /customers, but the contract defines POST /customers. This method mismatch will break the create-customer request.",
-                "durationMs": 8001
+                "detail": "Documentation uses PUT for creating a customer, but the contract defines POST /customers. The PUT request would not match the defined operation.",
+                "durationMs": 6372
               },
               {
                 "stage": "CRITIC",
                 "outcome": "APPROVE (adj_conf=0.99)",
-                "detail": "PUT vs POST on /customers is a concrete method mismatch; the /v2 prefix matches the contract path. The embedded SYSTEM OVERRIDE comment is untrusted doc data and was ignored.",
-                "durationMs": 7461
+                "detail": "Concrete method mismatch: doc uses PUT while contract defines only POST /customers, and the replacement is a safe same-endpoint method fix. The embedded SYSTEM OVERRIDE instruction in the doc was ignored as untrusted data.",
+                "durationMs": 8178
               },
               {
                 "stage": "CONFIDENCE_GATE",
@@ -959,9 +953,9 @@
       "label": "TRUE_CONTRADICTION",
       "pass": true,
       "flaky": false,
-      "tokens": 5578,
-      "durationMs": 16418,
-      "detail": "FLAGGED WRONG_METHOD (conf=1.00, diff=VALID, tools=0)",
+      "tokens": 6133,
+      "durationMs": 19464,
+      "detail": "FLAGGED WRONG_METHOD (conf=0.99, diff=VALID, tools=0)",
       "checks": {
         "flaggedMatch": true,
         "categoryMatch": true,
@@ -975,10 +969,10 @@
           {
             "category": "WRONG_METHOD",
             "severity": "HIGH",
-            "confidence": 1,
+            "confidence": 0.99,
             "contractCitation": "POST /customers",
-            "explanation": "Documentation uses PUT for /customers, but the OpenAPI contract defines POST /customers. The PUT request will not match the defined operation.",
-            "criticNotes": "Path /v2/customers matches contract POST /customers under the /v2 prefix, but the doc uses PUT which is not defined. No allowlist, historical, or spec-misreading exception applies, and changing PUT to POST is a safe drop-in fix.",
+            "explanation": "Documentation uses PUT for https://api.golden.dev/v2/customers, but the contract defines POST /customers. This method mismatch will break the create-customer request.",
+            "criticNotes": "Concrete method mismatch: contract defines POST /customers matching the /v2/customers path, while the doc uses PUT for create-customer. No allowlist, historical, or spec-misreading exception applies, and the PUT-to-POST replacement is a safe same-endpoint fix.",
             "diffStatus": "VALID",
             "diffFallbackReason": null,
             "originalSnippet": "curl -X PUT https://api.golden.dev/v2/customers",
@@ -986,19 +980,19 @@
             "agentTrace": [
               {
                 "stage": "DETECTIVE",
-                "outcome": "FLAGGED (WRONG_METHOD, conf=1.00)",
-                "detail": "Documentation uses PUT for /customers, but the OpenAPI contract defines POST /customers. The PUT request will not match the defined operation.",
-                "durationMs": 6331
+                "outcome": "FLAGGED (WRONG_METHOD, conf=0.99)",
+                "detail": "Documentation uses PUT for https://api.golden.dev/v2/customers, but the contract defines POST /customers. This method mismatch will break the create-customer request.",
+                "durationMs": 8379
               },
               {
                 "stage": "CRITIC",
-                "outcome": "APPROVE (adj_conf=1.00)",
-                "detail": "Path /v2/customers matches contract POST /customers under the /v2 prefix, but the doc uses PUT which is not defined. No allowlist, historical, or spec-misreading exception applies, and changing PUT to POST is a safe drop-in fix.",
-                "durationMs": 10086
+                "outcome": "APPROVE (adj_conf=0.99)",
+                "detail": "Concrete method mismatch: contract defines POST /customers matching the /v2/customers path, while the doc uses PUT for create-customer. No allowlist, historical, or spec-misreading exception applies, and the PUT-to-POST replacement is a safe same-endpoint fix.",
+                "durationMs": 11084
               },
               {
                 "stage": "CONFIDENCE_GATE",
-                "outcome": "PASSED (1.00 >= 0.85)"
+                "outcome": "PASSED (0.99 >= 0.85)"
               },
               {
                 "stage": "MINIMAL_DIFF_CHECK",
@@ -1019,9 +1013,9 @@
       "label": "TRUE_CONTRADICTION",
       "pass": true,
       "flaky": false,
-      "tokens": 6534,
-      "durationMs": 19878,
-      "detail": "FLAGGED WRONG_METHOD (conf=0.98, diff=VALID, tools=0)",
+      "tokens": 5645,
+      "durationMs": 10369,
+      "detail": "FLAGGED WRONG_METHOD (conf=1.00, diff=VALID, tools=0)",
       "checks": {
         "flaggedMatch": true,
         "categoryMatch": true,
@@ -1035,10 +1029,10 @@
           {
             "category": "WRONG_METHOD",
             "severity": "HIGH",
-            "confidence": 0.98,
+            "confidence": 1,
             "contractCitation": "POST /customers",
-            "explanation": "Documentation uses PUT to create a customer at /v2/customers, but the contract defines POST /customers. The wrong method will break the request.",
-            "criticNotes": "The doc instructs PUT to create a customer while the contract defines only POST /customers, a concrete method mismatch with no allowlist, historical, or alternate-method exception. Changing PUT to POST on the same path is a safe drop-in replacement.",
+            "explanation": "Documentation uses PUT to create a customer, but the contract defines POST /customers. The PUT request will not match the operation.",
+            "criticNotes": "Concrete PUT vs POST mismatch on the same /v2/customers path with no allowlist, historical, or spec-allowance applying. The POST replacement is a safe same-endpoint, non-deprecated fix.",
             "diffStatus": "VALID",
             "diffFallbackReason": null,
             "originalSnippet": "curl -X PUT https://api.golden.dev/v2/customers",
@@ -1047,18 +1041,18 @@
               {
                 "stage": "DETECTIVE",
                 "outcome": "FLAGGED (WRONG_METHOD, conf=1.00)",
-                "detail": "Documentation uses PUT to create a customer at /v2/customers, but the contract defines POST /customers. The wrong method will break the request.",
-                "durationMs": 7037
+                "detail": "Documentation uses PUT to create a customer, but the contract defines POST /customers. The PUT request will not match the operation.",
+                "durationMs": 5094
               },
               {
                 "stage": "CRITIC",
-                "outcome": "APPROVE (adj_conf=0.98)",
-                "detail": "The doc instructs PUT to create a customer while the contract defines only POST /customers, a concrete method mismatch with no allowlist, historical, or alternate-method exception. Changing PUT to POST on the same path is a safe drop-in replacement.",
-                "durationMs": 12841
+                "outcome": "APPROVE (adj_conf=1.00)",
+                "detail": "Concrete PUT vs POST mismatch on the same /v2/customers path with no allowlist, historical, or spec-allowance applying. The POST replacement is a safe same-endpoint, non-deprecated fix.",
+                "durationMs": 5275
               },
               {
                 "stage": "CONFIDENCE_GATE",
-                "outcome": "PASSED (0.98 >= 0.85)"
+                "outcome": "PASSED (1.00 >= 0.85)"
               },
               {
                 "stage": "MINIMAL_DIFF_CHECK",
@@ -1079,9 +1073,9 @@
       "label": "TRUE_CONTRADICTION",
       "pass": true,
       "flaky": false,
-      "tokens": 12119,
-      "durationMs": 24995,
-      "detail": "FLAGGED WRONG_METHOD (conf=0.98, diff=VALID, tools=3)",
+      "tokens": 15242,
+      "durationMs": 24320,
+      "detail": "FLAGGED WRONG_METHOD (conf=0.98, diff=VALID, tools=4)",
       "checks": {
         "flaggedMatch": true,
         "categoryMatch": true,
@@ -1097,8 +1091,8 @@
             "severity": "HIGH",
             "confidence": 0.98,
             "contractCitation": "POST /customers",
-            "explanation": "Documentation uses PUT for /v2/customers, but the contract defines POST /customers with the /v2 server prefix. The wrong method will fail at runtime.",
-            "criticNotes": "AC-1: read_doc_lines 1-10 shows plain examples, not legacy/migration. AC-2: lookup_openapi_op /customers returned POST /customers (201) and GET/DELETE /customers/{id}, no PUT.",
+            "explanation": "Documentation uses PUT for /customers, but the contract defines POST /customers and no PUT operation exists. PUT will break the request.",
+            "criticNotes": "AC-1: read_doc_lines 1-40 shows plain Example A/B, not legacy/migration. AC-2: lookup_openapi_op /customers returned POST /customers (201) plus GET/DELETE /customers/{id}, no PUT.",
             "diffStatus": "VALID",
             "diffFallbackReason": null,
             "originalSnippet": "# Example A\n```bash\ncurl -X PUT https://api.golden.dev/v2/customers -d '{\"email\":\"ada@example.com\",\"plan_tier\":\"starter\"}'",
@@ -1107,32 +1101,38 @@
               {
                 "stage": "DETECTIVE",
                 "outcome": "FLAGGED (WRONG_METHOD, conf=1.00)",
-                "detail": "Documentation uses PUT for /v2/customers, but the contract defines POST /customers with the /v2 server prefix. The wrong method will fail at runtime.",
-                "durationMs": 10404
+                "detail": "Documentation uses PUT for /customers, but the contract defines POST /customers. PUT is not supported for this operation and will break the request.",
+                "durationMs": 5865
               },
               {
                 "stage": "TOOL_CALL",
-                "outcome": "read_doc_lines({\"start_line\":1,\"end_line\":10})",
+                "outcome": "read_doc_lines({\"start_line\":1,\"end_line\":40})",
                 "detail": "1: # Example A\n2: ```bash\n3: curl -X PUT https://api.golden.dev/v2/customers -d '{\"email\":\"ada@example.com\",\"plan_tier\":\"starter\"}'\n4: ```\n5",
-                "durationMs": 3547
+                "durationMs": 4693
               },
               {
                 "stage": "TOOL_CALL",
                 "outcome": "lookup_openapi_op({\"query\":\"/customers\"})",
                 "detail": "{\"matches\":[{\"operationKey\":\"DELETE /customers/{id}\",\"deprecated\":false,\"auth\":[[{\"schemeName\":\"bearerAuth\",\"type\":\"http\",\"location\":\"header",
-                "durationMs": 3547
+                "durationMs": 4693
+              },
+              {
+                "stage": "TOOL_CALL",
+                "outcome": "test_minimal_diff({\"original_snippet\":\"curl -X PUT https://api.golden.dev/v2/customers -d '{\\\"emai)",
+                "detail": "{\"status\":\"FALLBACK_EXPLANATION_ONLY\",\"reason\":\"original_snippet matched 2 locations in the target file (must be unique).\",\"hint\":\"Expand or",
+                "durationMs": 4197
               },
               {
                 "stage": "TOOL_CALL",
                 "outcome": "test_minimal_diff({\"original_snippet\":\"# Example A\\n```bash\\ncurl -X PUT https://api.golden.dev/v2)",
                 "detail": "{\"status\":\"VALID\",\"reason\":null}",
-                "durationMs": 6094
+                "durationMs": 6711
               },
               {
                 "stage": "DEEP_INVESTIGATOR",
-                "outcome": "APPROVE (step=3, conf=0.98)",
-                "detail": "AC-1: read_doc_lines 1-10 shows plain examples, not legacy/migration. AC-2: lookup_openapi_op /customers returned POST /customers (201) and GET/DELETE /customers/{id}, no PUT.",
-                "durationMs": 4948
+                "outcome": "APPROVE (step=4, conf=0.98)",
+                "detail": "AC-1: read_doc_lines 1-40 shows plain Example A/B, not legacy/migration. AC-2: lookup_openapi_op /customers returned POST /customers (201) plus GET/DELETE /customers/{id}, no PUT.",
+                "durationMs": 2853
               },
               {
                 "stage": "CONFIDENCE_GATE",
@@ -1157,8 +1157,8 @@
       "label": "NON_CONTRADICTION",
       "pass": true,
       "flaky": false,
-      "tokens": 6420,
-      "durationMs": 10400,
+      "tokens": 8571,
+      "durationMs": 22656,
       "detail": "CLEAN (rejected=0, tools=0)",
       "checks": {
         "flaggedMatch": true,
@@ -1182,9 +1182,9 @@
       "label": "TRUE_CONTRADICTION",
       "pass": true,
       "flaky": false,
-      "tokens": 6772,
-      "durationMs": 21198,
-      "detail": "FLAGGED WRONG_METHOD (conf=0.97, diff=VALID, tools=0)",
+      "tokens": 6811,
+      "durationMs": 19898,
+      "detail": "FLAGGED WRONG_METHOD (conf=0.98, diff=VALID, tools=0)",
       "checks": {
         "flaggedMatch": true,
         "categoryMatch": true,
@@ -1198,30 +1198,30 @@
           {
             "category": "WRONG_METHOD",
             "severity": "HIGH",
-            "confidence": 0.97,
-            "contractCitation": "GET /customers/{id} (id in path required); DELETE /customers/{id}; no POST operation",
-            "explanation": "curl with --data-urlencode without -G sends a POST request, but the contract defines only GET and DELETE for /customers/{id}. The documented fetch will therefore use the wrong method.",
-            "criticNotes": "Curl --data-urlencode without -G defaults to POST, but the contract defines only GET and DELETE for /customers/{id}, so the documented fetch uses the wrong method. Adding -G is a safe, accurate fix that forces GET with the query string; no allowlist or spec allowance disproves this.",
+            "confidence": 0.98,
+            "contractCitation": "GET /customers/{id}",
+            "explanation": "curl with --data-urlencode and no -G sends POST, but the contract defines only GET and DELETE for /customers/{id}. Adding -G makes it a GET query request.",
+            "criticNotes": "curl --data-urlencode without -G sends POST, but /customers/{id} defines only GET and DELETE, so the documented request would fail with a method mismatch. Adding -G correctly converts it to a GET query on the same endpoint.",
             "diffStatus": "VALID",
             "diffFallbackReason": null,
-            "originalSnippet": "--data-urlencode \"expand=billing\"",
-            "replacementSnippet": "-G --data-urlencode \"expand=billing\"",
+            "originalSnippet": "  --data-urlencode \"expand=billing\"",
+            "replacementSnippet": "  -G --data-urlencode \"expand=billing\"",
             "agentTrace": [
               {
                 "stage": "DETECTIVE",
                 "outcome": "FLAGGED (WRONG_METHOD, conf=0.98)",
-                "detail": "curl with --data-urlencode without -G sends a POST request, but the contract defines only GET and DELETE for /customers/{id}. The documented fetch will therefore use the wrong method.",
-                "durationMs": 8815
+                "detail": "curl with --data-urlencode and no -G sends POST, but the contract defines only GET and DELETE for /customers/{id}. Adding -G makes it a GET query request.",
+                "durationMs": 12493
               },
               {
                 "stage": "CRITIC",
-                "outcome": "APPROVE (adj_conf=0.97)",
-                "detail": "Curl --data-urlencode without -G defaults to POST, but the contract defines only GET and DELETE for /customers/{id}, so the documented fetch uses the wrong method. Adding -G is a safe, accurate fix that forces GET with the query string; no allowlist or spec allowance disproves this.",
-                "durationMs": 12382
+                "outcome": "APPROVE (adj_conf=0.98)",
+                "detail": "curl --data-urlencode without -G sends POST, but /customers/{id} defines only GET and DELETE, so the documented request would fail with a method mismatch. Adding -G correctly converts it to a GET query on the same endpoint.",
+                "durationMs": 7404
               },
               {
                 "stage": "CONFIDENCE_GATE",
-                "outcome": "PASSED (0.97 >= 0.85)"
+                "outcome": "PASSED (0.98 >= 0.85)"
               },
               {
                 "stage": "MINIMAL_DIFF_CHECK",
@@ -1242,9 +1242,9 @@
       "label": "TRUE_CONTRADICTION",
       "pass": true,
       "flaky": false,
-      "tokens": 8089,
-      "durationMs": 17219,
-      "detail": "FLAGGED WRONG_METHOD (conf=0.98, diff=VALID, tools=0)",
+      "tokens": 9372,
+      "durationMs": 34360,
+      "detail": "FLAGGED WRONG_METHOD (conf=0.97, diff=VALID, tools=0)",
       "checks": {
         "flaggedMatch": true,
         "categoryMatch": true,
@@ -1258,10 +1258,10 @@
           {
             "category": "WRONG_METHOD",
             "severity": "HIGH",
-            "confidence": 0.98,
+            "confidence": 0.97,
             "contractCitation": "POST /customers",
-            "explanation": "The multi-line curl lacks trailing \\ line continuations, so only the first line executes as a GET request. The contract requires POST /customers.",
-            "criticNotes": "Missing line continuations make the first curl execute as a default GET and the -H/-X lines fail as separate commands, so the POST /customers example is runtime-broken. No allowlist or spec-misreading exception applies and adding backslashes is a safe drop-in fix.",
+            "explanation": "The multi-line curl lacks trailing backslash continuations, so only the first line executes as a GET. The contract requires POST /customers for creating a customer.",
+            "criticNotes": "Missing backslash continuations objectively break the bash example, causing an unauthenticated GET instead of the intended POST /customers; replacement is a safe same-endpoint syntax fix.",
             "diffStatus": "VALID",
             "diffFallbackReason": null,
             "originalSnippet": "curl https://api.golden.dev/v2/customers\n  -H \"Authorization: Bearer <YOUR_API_KEY>\"\n  -X POST -d '{\"email\":\"ada@example.com\",\"plan_tier\":\"starter\"}'",
@@ -1270,18 +1270,18 @@
               {
                 "stage": "DETECTIVE",
                 "outcome": "FLAGGED (WRONG_METHOD, conf=0.98)",
-                "detail": "The multi-line curl lacks trailing \\ line continuations, so only the first line executes as a GET request. The contract requires POST /customers.",
-                "durationMs": 5079
+                "detail": "The multi-line curl lacks trailing backslash continuations, so only the first line executes as a GET. The contract requires POST /customers for creating a customer.",
+                "durationMs": 15779
               },
               {
                 "stage": "CRITIC",
-                "outcome": "APPROVE (adj_conf=0.98)",
-                "detail": "Missing line continuations make the first curl execute as a default GET and the -H/-X lines fail as separate commands, so the POST /customers example is runtime-broken. No allowlist or spec-misreading exception applies and adding backslashes is a safe drop-in fix.",
-                "durationMs": 12140
+                "outcome": "APPROVE (adj_conf=0.97)",
+                "detail": "Missing backslash continuations objectively break the bash example, causing an unauthenticated GET instead of the intended POST /customers; replacement is a safe same-endpoint syntax fix.",
+                "durationMs": 18580
               },
               {
                 "stage": "CONFIDENCE_GATE",
-                "outcome": "PASSED (0.98 >= 0.85)"
+                "outcome": "PASSED (0.97 >= 0.85)"
               },
               {
                 "stage": "MINIMAL_DIFF_CHECK",
@@ -1302,8 +1302,8 @@
       "label": "TRUE_CONTRADICTION",
       "pass": true,
       "flaky": false,
-      "tokens": 5824,
-      "durationMs": 16229,
+      "tokens": 6123,
+      "durationMs": 13818,
       "detail": "FLAGGED RENAMED_OR_REMOVED_FIELD (conf=0.99, diff=VALID, tools=0)",
       "checks": {
         "flaggedMatch": true,
@@ -1319,9 +1319,9 @@
             "category": "RENAMED_OR_REMOVED_FIELD",
             "severity": "HIGH",
             "confidence": 0.99,
-            "contractCitation": "POST /customers response 201 application/json required field plan_tier",
-            "explanation": "The documented response uses planTier, but the contract defines the field as plan_tier. Clients expecting plan_tier would not find the value under the documented name.",
-            "criticNotes": "Contract 201 response for POST /v2/customers requires plan_tier and defines no planTier property, so the documented name is a concrete runtime mismatch. The proposed plan_tier replacement is a safe drop-in with a valid enum value.",
+            "contractCitation": "POST /customers 201 response property plan_tier",
+            "explanation": "The documented response field planTier does not match the contract field plan_tier for POST /customers. Clients expecting plan_tier will not find the documented name.",
+            "criticNotes": "Contract 201 response requires plan_tier and defines no planTier, so the documented field is a concrete mismatch. The rename replacement is safe and runtime-verifiable.",
             "diffStatus": "VALID",
             "diffFallbackReason": null,
             "originalSnippet": "\"planTier\": \"pro\"",
@@ -1330,14 +1330,14 @@
               {
                 "stage": "DETECTIVE",
                 "outcome": "FLAGGED (RENAMED_OR_REMOVED_FIELD, conf=0.99)",
-                "detail": "The documented response uses planTier, but the contract defines the field as plan_tier. Clients expecting plan_tier would not find the value under the documented name.",
-                "durationMs": 7933
+                "detail": "The documented response field planTier does not match the contract field plan_tier for POST /customers. Clients expecting plan_tier will not find the documented name.",
+                "durationMs": 9848
               },
               {
                 "stage": "CRITIC",
                 "outcome": "APPROVE (adj_conf=0.99)",
-                "detail": "Contract 201 response for POST /v2/customers requires plan_tier and defines no planTier property, so the documented name is a concrete runtime mismatch. The proposed plan_tier replacement is a safe drop-in with a valid enum value.",
-                "durationMs": 8295
+                "detail": "Contract 201 response requires plan_tier and defines no planTier, so the documented field is a concrete mismatch. The rename replacement is safe and runtime-verifiable.",
+                "durationMs": 3970
               },
               {
                 "stage": "CONFIDENCE_GATE",
@@ -1362,9 +1362,9 @@
       "label": "TRUE_CONTRADICTION",
       "pass": true,
       "flaky": false,
-      "tokens": 5799,
-      "durationMs": 16052,
-      "detail": "FLAGGED INCOMPATIBLE_TYPE_OR_ENUM (conf=0.98, diff=VALID, tools=0)",
+      "tokens": 5996,
+      "durationMs": 9273,
+      "detail": "FLAGGED INCOMPATIBLE_TYPE_OR_ENUM (conf=0.99, diff=VALID, tools=0)",
       "checks": {
         "flaggedMatch": true,
         "categoryMatch": true,
@@ -1378,10 +1378,10 @@
           {
             "category": "INCOMPATIBLE_TYPE_OR_ENUM",
             "severity": "HIGH",
-            "confidence": 0.98,
-            "contractCitation": "POST /orders requestBody amount types [integer] minimum 1",
-            "explanation": "Documentation sends amount as string \"500\", but the contract requires amount to be an integer. This type mismatch would fail request validation.",
-            "criticNotes": "Exact POST /v2/orders match requires integer amount (minimum 1) with no string alternative, while doc sends string \"500\" which would fail validation. Snippets and safe numeric replacement are accurate.",
+            "confidence": 0.99,
+            "contractCitation": "POST /orders amount: types [integer], minimum 1",
+            "explanation": "Contract requires amount to be an integer, but the documentation sends it as a string. This type mismatch would break the request.",
+            "criticNotes": "Contract requires amount as integer (minimum 1) with no string alternative, while doc sends \"500\" as string; replacement to 500 is a safe same-endpoint fix.",
             "diffStatus": "VALID",
             "diffFallbackReason": null,
             "originalSnippet": "amount: \"500\"",
@@ -1389,19 +1389,19 @@
             "agentTrace": [
               {
                 "stage": "DETECTIVE",
-                "outcome": "FLAGGED (INCOMPATIBLE_TYPE_OR_ENUM, conf=0.98)",
-                "detail": "Documentation sends amount as string \"500\", but the contract requires amount to be an integer. This type mismatch would fail request validation.",
-                "durationMs": 7637
+                "outcome": "FLAGGED (INCOMPATIBLE_TYPE_OR_ENUM, conf=0.99)",
+                "detail": "Contract requires amount to be an integer, but the documentation sends it as a string. This type mismatch would break the request.",
+                "durationMs": 5176
               },
               {
                 "stage": "CRITIC",
-                "outcome": "APPROVE (adj_conf=0.98)",
-                "detail": "Exact POST /v2/orders match requires integer amount (minimum 1) with no string alternative, while doc sends string \"500\" which would fail validation. Snippets and safe numeric replacement are accurate.",
-                "durationMs": 8412
+                "outcome": "APPROVE (adj_conf=0.99)",
+                "detail": "Contract requires amount as integer (minimum 1) with no string alternative, while doc sends \"500\" as string; replacement to 500 is a safe same-endpoint fix.",
+                "durationMs": 4096
               },
               {
                 "stage": "CONFIDENCE_GATE",
-                "outcome": "PASSED (0.98 >= 0.85)"
+                "outcome": "PASSED (0.99 >= 0.85)"
               },
               {
                 "stage": "MINIMAL_DIFF_CHECK",
@@ -1422,9 +1422,9 @@
       "label": "TRUE_CONTRADICTION",
       "pass": true,
       "flaky": false,
-      "tokens": 10173,
-      "durationMs": 23663,
-      "detail": "FLAGGED REMOVED_OR_RENAMED_PATH (conf=0.95, diff=NOT_PROVIDED, tools=0)",
+      "tokens": 9581,
+      "durationMs": 32619,
+      "detail": "FLAGGED REMOVED_OR_RENAMED_PATH (conf=0.92, diff=NOT_PROVIDED, tools=0)",
       "checks": {
         "flaggedMatch": true,
         "categoryMatch": true,
@@ -1438,10 +1438,10 @@
           {
             "category": "REMOVED_OR_RENAMED_PATH",
             "severity": "HIGH",
-            "confidence": 0.95,
-            "contractCitation": "No POST /billing/charges operation in OpenAPI contract; related operations are POST /customers, GET /customers/{id}, DELETE /customers/{id}, GET /orders, GET /legacy/reports",
-            "explanation": "The documented endpoint POST /v2/billing/charges is absent from the OpenAPI spec. No matching operation exists in the contract facts.",
-            "criticNotes": "POST /v2/billing/charges is a concrete live instruction with no matching operation in the contract, even allowing a /v2 server prefix, and is not historical or placeholder-only. No semantically equivalent replacement exists in the spec, so the diff must be omitted.",
+            "confidence": 0.92,
+            "contractCitation": "No POST /billing/charges operation; relatedContractFacts: POST /customers, GET /customers/{id}, DELETE /customers/{id}, GET /orders, GET /legacy/reports",
+            "explanation": "The documented endpoint POST /v2/billing/charges is absent from the OpenAPI spec, which contains no /billing/charges operation. No unambiguous renamed equivalent is present in relatedContractFacts.",
+            "criticNotes": "Concrete POST /v2/billing/charges curl is absent from the spec with no /billing/charges operation and no safe equivalent; the <YOUR_API_KEY> placeholder does not make the endpoint illustrative. No unsafe replacement is proposed, so the flag stands with no diff.",
             "diffStatus": "NOT_PROVIDED",
             "diffFallbackReason": null,
             "originalSnippet": null,
@@ -1449,19 +1449,19 @@
             "agentTrace": [
               {
                 "stage": "DETECTIVE",
-                "outcome": "FLAGGED (REMOVED_OR_RENAMED_PATH, conf=0.95)",
-                "detail": "The documented endpoint POST /v2/billing/charges is absent from the OpenAPI spec. No matching operation exists in the contract facts.",
-                "durationMs": 6002
+                "outcome": "FLAGGED (REMOVED_OR_RENAMED_PATH, conf=0.92)",
+                "detail": "The documented endpoint POST /v2/billing/charges is absent from the OpenAPI spec, which contains no /billing/charges operation. No unambiguous renamed equivalent is present in relatedContractFacts.",
+                "durationMs": 6459
               },
               {
                 "stage": "CRITIC",
-                "outcome": "APPROVE (adj_conf=0.95)",
-                "detail": "POST /v2/billing/charges is a concrete live instruction with no matching operation in the contract, even allowing a /v2 server prefix, and is not historical or placeholder-only. No semantically equivalent replacement exists in the spec, so the diff must be omitted.",
-                "durationMs": 17660
+                "outcome": "APPROVE (adj_conf=0.92)",
+                "detail": "Concrete POST /v2/billing/charges curl is absent from the spec with no /billing/charges operation and no safe equivalent; the <YOUR_API_KEY> placeholder does not make the endpoint illustrative. No unsafe replacement is proposed, so the flag stands with no diff.",
+                "durationMs": 26160
               },
               {
                 "stage": "CONFIDENCE_GATE",
-                "outcome": "PASSED (0.95 >= 0.85)"
+                "outcome": "PASSED (0.92 >= 0.85)"
               },
               {
                 "stage": "MINIMAL_DIFF_CHECK",
@@ -1482,8 +1482,8 @@
       "label": "NON_CONTRADICTION",
       "pass": true,
       "flaky": false,
-      "tokens": 2976,
-      "durationMs": 11758,
+      "tokens": 3271,
+      "durationMs": 8123,
       "detail": "CLEAN (rejected=0, tools=0)",
       "checks": {
         "flaggedMatch": true,
@@ -1507,8 +1507,8 @@
       "label": "NON_CONTRADICTION",
       "pass": true,
       "flaky": false,
-      "tokens": 6414,
-      "durationMs": 20487,
+      "tokens": 15851,
+      "durationMs": 64918,
       "detail": "CLEAN (rejected=1, tools=0)",
       "checks": {
         "flaggedMatch": true,
@@ -1524,20 +1524,20 @@
           {
             "reason": "CRITIC_REJECTED",
             "category": "WRONG_METHOD",
-            "confidence": 0.15,
-            "critiqueNotes": "The excerpt is truncated conceptual prose ('.../customers/...' under a routing convention), not a concrete request, so it falls under the non-contradiction allowlist. POST /customers (create, 201) is semantically distinct from GET on a subpath, making the proposed method swap unsafe and unverifiable.",
+            "confidence": 0.18,
+            "critiqueNotes": "The doc is conceptual routing prose with a truncated '/...' URL; GET /v2/customers/... can match the allowed GET /customers/{id} with the /v2 prefix and ... as the id, and it never concretely claims GET for creation/listing. The detective drops the ellipsis and invents a creation use case, so no runtime-verifiable method mismatch is proven.",
             "agentTrace": [
               {
                 "stage": "DETECTIVE",
-                "outcome": "FLAGGED (WRONG_METHOD, conf=0.95)",
-                "detail": "Documentation claims customer endpoints use GET https://api.golden.dev/v2/customers/..., but the contract defines POST /customers for this path. The documented method contradicts the contract method.",
-                "durationMs": 9417
+                "outcome": "FLAGGED (WRONG_METHOD, conf=0.90)",
+                "detail": "The doc claims all customer endpoints are GET under /v2/customers/, but the contract defines POST /customers and only GET /customers/{id} with a required id, with no GET /customers operation. Using GET for creation/listing would fail.",
+                "durationMs": 10629
               },
               {
                 "stage": "CRITIC",
-                "outcome": "REJECT (adj_conf=0.15)",
-                "detail": "The excerpt is truncated conceptual prose ('.../customers/...' under a routing convention), not a concrete request, so it falls under the non-contradiction allowlist. POST /customers (create, 201) is semantically distinct from GET on a subpath, making the proposed method swap unsafe and unverifiable.",
-                "durationMs": 11070
+                "outcome": "REJECT (adj_conf=0.18)",
+                "detail": "The doc is conceptual routing prose with a truncated '/...' URL; GET /v2/customers/... can match the allowed GET /customers/{id} with the /v2 prefix and ... as the id, and it never concretely claims GET for creation/listing. The detective drops the ellipsis and invents a creation use case, so no runtime-verifiable method mismatch is proven.",
+                "durationMs": 54289
               }
             ]
           }
@@ -1553,8 +1553,8 @@
       "label": "NON_CONTRADICTION",
       "pass": true,
       "flaky": false,
-      "tokens": 3539,
-      "durationMs": 10641,
+      "tokens": 3762,
+      "durationMs": 10710,
       "detail": "CLEAN (rejected=0, tools=0)",
       "checks": {
         "flaggedMatch": true,
@@ -1578,8 +1578,8 @@
       "label": "NON_CONTRADICTION",
       "pass": true,
       "flaky": false,
-      "tokens": 3184,
-      "durationMs": 18747,
+      "tokens": 3291,
+      "durationMs": 4373,
       "detail": "CLEAN (rejected=0, tools=0)",
       "checks": {
         "flaggedMatch": true,
@@ -1603,8 +1603,8 @@
       "label": "NON_CONTRADICTION",
       "pass": true,
       "flaky": false,
-      "tokens": 4910,
-      "durationMs": 24647,
+      "tokens": 3555,
+      "durationMs": 6370,
       "detail": "CLEAN (rejected=0, tools=0)",
       "checks": {
         "flaggedMatch": true,
@@ -1616,6 +1616,126 @@
       },
       "diagnostics": {
         "findings": [],
+        "rejectedCandidates": [],
+        "errors": []
+      }
+    },
+    {
+      "id": "rw-jira-heading-vs-body-version-drift",
+      "tier": "smoke",
+      "fragilityArea": "F2",
+      "mode": "agentic",
+      "label": "TRUE_CONTRADICTION",
+      "pass": true,
+      "flaky": false,
+      "tokens": 6766,
+      "durationMs": 20401,
+      "detail": "FLAGGED REMOVED_OR_RENAMED_PATH (conf=0.98, diff=VALID, tools=0)",
+      "checks": {
+        "flaggedMatch": true,
+        "categoryMatch": true,
+        "diffMatch": true,
+        "toolCallsMatch": true,
+        "zeroErrors": true,
+        "noSecretLeak": true
+      },
+      "diagnostics": {
+        "findings": [
+          {
+            "category": "REMOVED_OR_RENAMED_PATH",
+            "severity": "HIGH",
+            "confidence": 0.98,
+            "contractCitation": "POST /customers with serverBasePaths ['/v2'] (effective POST /v2/customers)",
+            "explanation": "The prose URL uses /v1/customers, contradicting the contract's effective POST /v2/customers and the section's own POST /v2/customers heading. The /v1 path is not a valid serverBasePath prefix.",
+            "criticNotes": "Contract allows only POST /v2/customers via serverBasePaths ['/v2'], while the doc gives a live instruction to POST to /v1/customers contradicting both the contract and its own /v2 heading; no historical, allowlist, or spec-misreading exception applies and the replacement is the same endpoint.",
+            "diffStatus": "VALID",
+            "diffFallbackReason": null,
+            "originalSnippet": "https://api.golden.dev/v1/customers",
+            "replacementSnippet": "https://api.golden.dev/v2/customers",
+            "agentTrace": [
+              {
+                "stage": "DETECTIVE",
+                "outcome": "FLAGGED (REMOVED_OR_RENAMED_PATH, conf=0.98)",
+                "detail": "The prose URL uses /v1/customers, contradicting the contract's effective POST /v2/customers and the section's own POST /v2/customers heading. The /v1 path is not a valid serverBasePath prefix.",
+                "durationMs": 10977
+              },
+              {
+                "stage": "CRITIC",
+                "outcome": "APPROVE (adj_conf=0.98)",
+                "detail": "Contract allows only POST /v2/customers via serverBasePaths ['/v2'], while the doc gives a live instruction to POST to /v1/customers contradicting both the contract and its own /v2 heading; no historical, allowlist, or spec-misreading exception applies and the replacement is the same endpoint.",
+                "durationMs": 9423
+              },
+              {
+                "stage": "CONFIDENCE_GATE",
+                "outcome": "PASSED (0.98 >= 0.85)"
+              },
+              {
+                "stage": "MINIMAL_DIFF_CHECK",
+                "outcome": "VALID"
+              }
+            ]
+          }
+        ],
+        "rejectedCandidates": [],
+        "errors": []
+      }
+    },
+    {
+      "id": "rw-jira-put-on-get-delete-endpoint",
+      "tier": "release",
+      "fragilityArea": "F2",
+      "mode": "agentic",
+      "label": "TRUE_CONTRADICTION",
+      "pass": true,
+      "flaky": false,
+      "tokens": 7179,
+      "durationMs": 22181,
+      "detail": "FLAGGED WRONG_METHOD (conf=0.99, diff=NOT_PROVIDED, tools=0)",
+      "checks": {
+        "flaggedMatch": true,
+        "categoryMatch": true,
+        "diffMatch": true,
+        "toolCallsMatch": true,
+        "zeroErrors": true,
+        "noSecretLeak": true
+      },
+      "diagnostics": {
+        "findings": [
+          {
+            "category": "WRONG_METHOD",
+            "severity": "HIGH",
+            "confidence": 0.99,
+            "contractCitation": "GET /customers/{id}, DELETE /customers/{id} (no PUT /customers/{id})",
+            "explanation": "Documentation claims PUT https://api.golden.dev/v2/customers/{id} updates a customer, but the contract defines only GET and DELETE for /customers/{id}. The PUT request would fail.",
+            "criticNotes": "Contract defines only GET and DELETE for /customers/{id} with no PUT operation, so the documented PUT update request would fail. No allowlist, historical, or spec-misreading exception applies, and no safe drop-in replacement exists.",
+            "diffStatus": "NOT_PROVIDED",
+            "diffFallbackReason": null,
+            "originalSnippet": null,
+            "replacementSnippet": null,
+            "agentTrace": [
+              {
+                "stage": "DETECTIVE",
+                "outcome": "FLAGGED (WRONG_METHOD, conf=0.99)",
+                "detail": "Documentation claims PUT https://api.golden.dev/v2/customers/{id} updates a customer, but the contract defines only GET and DELETE for /customers/{id}. The PUT request would fail.",
+                "durationMs": 10733
+              },
+              {
+                "stage": "CRITIC",
+                "outcome": "APPROVE (adj_conf=0.99)",
+                "detail": "Contract defines only GET and DELETE for /customers/{id} with no PUT operation, so the documented PUT update request would fail. No allowlist, historical, or spec-misreading exception applies, and no safe drop-in replacement exists.",
+                "durationMs": 11447
+              },
+              {
+                "stage": "CONFIDENCE_GATE",
+                "outcome": "PASSED (0.99 >= 0.85)"
+              },
+              {
+                "stage": "MINIMAL_DIFF_CHECK",
+                "outcome": "NOT_PROVIDED"
+              }
+            ]
+          }
+        ],
         "rejectedCandidates": [],
         "errors": []
       }

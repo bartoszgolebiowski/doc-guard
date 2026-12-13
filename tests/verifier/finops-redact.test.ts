@@ -210,4 +210,42 @@ describe("Phase 3.1 FINO-01: Token Telemetry & --max-tokens Circuit Breaker", ()
       parseCliArgs(["scan", "--spec", "api.yaml", "--docs", "docs", "--max-tokens", "0"]),
     ).toThrow(/Invalid value for --max-tokens/);
   });
+
+  it("honors Retry-After header (capped at 15s) on HTTP 429 retries", async () => {
+    const sleptMs: number[] = [];
+    let attempt = 0;
+    const client = new OpenAiCompatibleLlmClient({
+      apiKey: "test-key",
+      maxRetries: 2,
+      sleepImpl: async (ms) => {
+        sleptMs.push(ms);
+      },
+      fetchImpl: async () => {
+        attempt += 1;
+        if (attempt === 1) {
+          return new Response('{"error":{"message":"rate limited"}}', {
+            status: 429,
+            headers: { "Retry-After": "4" },
+          });
+        }
+        if (attempt === 2) {
+          return new Response('{"error":{"message":"rate limited"}}', {
+            status: 429,
+            headers: { "Retry-After": "120" },
+          });
+        }
+        return new Response(
+          JSON.stringify({
+            choices: [{ message: { content: '{"is_contradiction":false}' } }],
+            usage: { prompt_tokens: 10, completion_tokens: 5, total_tokens: 15 },
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        );
+      },
+    });
+
+    const res = await client.verifyWithUsage({ systemPrompt: "sys", userPrompt: "usr" });
+    expect(res.content).toBe('{"is_contradiction":false}');
+    expect(sleptMs).toEqual([4000, 15000]);
+  });
 });

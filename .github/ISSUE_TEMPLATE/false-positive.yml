@@ -1,0 +1,55 @@
+name: False Positive / Golden Case Report
+description: Report a DocGuard false positive (or missed contradiction) so we can add it to our boolean golden eval suite.
+title: "[FP]: "
+labels: ["false-positive", "eval"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping keep DocGuard's false-positive rate near zero!
+        Please redact any private URLs, secrets, or proprietary fields before submitting.
+
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Issue Type
+      options:
+        - False Positive (DocGuard flagged valid docs)
+        - False Negative (DocGuard missed a real contradiction)
+        - Bad Minimal Diff (Finding was right, suggested diff was wrong)
+    validations:
+      required: true
+
+  - type: input
+    id: model
+    attributes:
+      label: Model & Mode Used
+      placeholder: "e.g., gpt-4o-mini, agentic (or --deep / --single-pass)"
+    validations:
+      required: true
+
+  - type: textarea
+    id: openapi
+    attributes:
+      label: Minimal OpenAPI Snippet (YAML or JSON)
+      description: Paste the relevant operation/schema from your OpenAPI spec (anonymized).
+      render: yaml
+    validations:
+      required: true
+
+  - type: textarea
+    id: doc_excerpt
+    attributes:
+      label: Documentation Excerpt
+      description: Paste the ~10-30 lines of Markdown/MDX/llms.txt that triggered the issue.
+      render: markdown
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs. Actual Behavior
+      description: What did DocGuard report (category, confidence, diff) and what should it have reported?
+    validations:
+      required: true

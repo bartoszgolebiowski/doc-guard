@@ -43,6 +43,7 @@ docguard scan --spec <path> --docs <path> [options]
 | `DOCGUARD_MODEL` | No | `gpt-4o-mini` | Primary model identifier |
 | `DOCGUARD_FALLBACK_MODEL` | No | — | Optional faster fallback model used on final retry after timeouts/5xx |
 | `DOCGUARD_TIMEOUT_MS` | No | `60000` | Per-request timeout in milliseconds |
+| `DOCGUARD_MAX_RETRIES` | No | `3` | Max retries on HTTP `429`/`5xx`/network errors (honors `Retry-After` up to 15s) |
 
 ## Exit Codes
 
