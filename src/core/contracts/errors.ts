@@ -1,8 +1,5 @@
 export type SpecLoadErrorCode =
-  | "FILE_NOT_FOUND"
-  | "PARSE_ERROR"
-  | "UNSUPPORTED_VERSION"
-  | "INVALID_SPEC";
+  "FILE_NOT_FOUND" | "PARSE_ERROR" | "UNSUPPORTED_VERSION" | "INVALID_SPEC";
 
 export class SpecLoadError extends Error {
   public readonly code: SpecLoadErrorCode;

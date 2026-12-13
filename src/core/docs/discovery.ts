@@ -1,3 +1,4 @@
+import type { Dirent, Stats } from "node:fs";
 import { readdir, realpath, stat } from "node:fs/promises";
 import path from "node:path";
 import picomatch from "picomatch";
@@ -64,7 +65,7 @@ export async function discoverDocFiles(
   const resolvedRoot = path.resolve(docsRoot);
   const maxFileBytes = options?.maxFileBytes ?? MAX_DOC_FILE_BYTES;
 
-  let rootStat;
+  let rootStat: Stats;
   try {
     rootStat = await stat(resolvedRoot);
   } catch (err) {
@@ -101,7 +102,7 @@ export async function discoverDocFiles(
     }
     visitedDirs.add(canonicalDir);
 
-    let entries;
+    let entries: Dirent[];
     try {
       entries = await readdir(currentDir, { withFileTypes: true });
     } catch {
@@ -118,7 +119,7 @@ export async function discoverDocFiles(
         }
         await walk(fullPath);
       } else if (entry.isSymbolicLink()) {
-        let linkStat;
+        let linkStat: Stats;
         try {
           linkStat = await stat(fullPath);
         } catch {
@@ -147,7 +148,7 @@ export async function discoverDocFiles(
           continue;
         }
 
-        let fileStat;
+        let fileStat: Stats;
         try {
           fileStat = await stat(fullPath);
         } catch {

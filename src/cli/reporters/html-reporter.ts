@@ -67,7 +67,9 @@ function renderFindingCard(finding: VerifiedFinding, index: number, specPath: st
               .map(
                 (step) =>
                   `<li><span class="trace-stage">${escapeHtml(step.stage)}</span> <span class="trace-outcome">${escapeHtml(step.outcome)}</span>${
-                    step.durationMs !== undefined ? ` <span class="trace-ms">(${step.durationMs}ms)</span>` : ""
+                    step.durationMs !== undefined
+                      ? ` <span class="trace-ms">(${step.durationMs}ms)</span>`
+                      : ""
                   }${step.detail ? `<div class="trace-detail">${escapeHtml(step.detail)}</div>` : ""}</li>`,
               )
               .join("")}
@@ -125,7 +127,10 @@ export function renderHtmlReport(ctx: ReportContext): string {
                 .map((p) => {
                   const target =
                     p.contractFact?.operationKey ??
-                    p.relatedFacts?.map((f) => f.operationKey).slice(0, 2).join(", ") ??
+                    p.relatedFacts
+                      ?.map((f) => f.operationKey)
+                      .slice(0, 2)
+                      .join(", ") ??
                     "N/A";
                   return `<tr>
                     <td><span class="badge badge-cat">P${p.priority}</span></td>

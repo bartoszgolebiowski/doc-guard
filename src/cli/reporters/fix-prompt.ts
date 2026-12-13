@@ -7,10 +7,7 @@ import type { VerifiedFinding } from "../../core/index.js";
  * documentation contradiction and open a maintainer-respectful Pull Request
  * containing all OpenAPI evidence, Critic insights, and implementation hints.
  */
-export function buildFindingAgentPrompt(
-  finding: VerifiedFinding,
-  specPath: string,
-): string {
+export function buildFindingAgentPrompt(finding: VerifiedFinding, specPath: string): string {
   const specName = path.basename(specPath);
   const lines: string[] = [
     `Fix the following verified OpenAPI-to-documentation contradiction in this repository and open a focused Pull Request.`,
@@ -19,7 +16,9 @@ export function buildFindingAgentPrompt(
     `- **File:** \`${finding.filePath}\` (lines ${finding.symbolStartLine}–${finding.symbolEndLine}; context window L${finding.windowStartLine}–L${finding.windowEndLine})`,
     `- **Severity / Category:** \`${finding.severity}\` / \`${finding.category}\` (confidence: ${Math.round(finding.confidence * 100)}%)`,
     ...(finding.isLlmsTxt
-      ? ["- **Surface:** `llms.txt` / `llms-full.txt` (Agent-Readiness documentation consumed by AI coding agents)"]
+      ? [
+          "- **Surface:** `llms.txt` / `llms-full.txt` (Agent-Readiness documentation consumed by AI coding agents)",
+        ]
       : []),
     "",
     "## Authoritative OpenAPI Contract Evidence",
@@ -72,7 +71,9 @@ export function buildFindingAgentPrompt(
     "4. Create a clean feature branch (e.g. `fix/docs-openapi-drift`) and commit the minimal change.",
     "5. Open a Pull Request whose description clearly includes:",
     "   - The exact file and line range fixed",
-    "   - The OpenAPI contract citation (`" + finding.contractCitation + "`) as authoritative proof",
+    "   - The OpenAPI contract citation (`" +
+      finding.contractCitation +
+      "`) as authoritative proof",
     "   - The root-cause explanation and Reviewer/Critic insights on why this broke developer/agent integrations",
     "   - A concise before/after summary (no promotional or sales language).",
   );

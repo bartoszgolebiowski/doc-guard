@@ -74,7 +74,10 @@ describe("DocGuard CLI & Reporting (REPT-01 & REPT-02)", () => {
       const mockClient: LlmClient = {
         async verify(prompt) {
           calls += 1;
-          if (prompt.userPrompt.includes("llms.txt") && prompt.userPrompt.includes("legacy/invoices")) {
+          if (
+            prompt.userPrompt.includes("llms.txt") &&
+            prompt.userPrompt.includes("legacy/invoices")
+          ) {
             return JSON.stringify({
               is_contradiction: true,
               category: "UNDOCUMENTED_DEPRECATION",
@@ -227,7 +230,11 @@ describe("DocGuard CLI & Reporting (REPT-01 & REPT-02)", () => {
     let errNeg = "";
     const codeNeg = await runCli(
       ["scan", "--spec", SPEC_PATH, "--docs", DOCS_DIR, "--max-checks", "-5", "--dry-run"],
-      { stderr: (t) => { errNeg += t; } },
+      {
+        stderr: (t) => {
+          errNeg += t;
+        },
+      },
     );
     expect(codeNeg).toBe(EXIT_CODE_ERROR);
     expect(errNeg).toContain('Invalid value for --max-checks: "-5"');
@@ -235,7 +242,11 @@ describe("DocGuard CLI & Reporting (REPT-01 & REPT-02)", () => {
     let errExcl = "";
     const codeExcl = await runCli(
       ["scan", "--spec", SPEC_PATH, "--docs", DOCS_DIR, "--exclude=", "--dry-run"],
-      { stderr: (t) => { errExcl += t; } },
+      {
+        stderr: (t) => {
+          errExcl += t;
+        },
+      },
     );
     expect(codeExcl).toBe(EXIT_CODE_ERROR);
     expect(errExcl).toContain("Missing value for --exclude");
@@ -246,7 +257,13 @@ describe("DocGuard CLI & Reporting (REPT-01 & REPT-02)", () => {
       docsPath: "docs",
       dryRun: false,
       extraction: { specVersion: "3.1.0", servers: [], facts: [], warnings: [] },
-      docIndex: { docsRoot: "/docs", filesScanned: 1, filesSkippedOversized: 1, files: [], totalSymbols: 0 },
+      docIndex: {
+        docsRoot: "/docs",
+        filesScanned: 1,
+        filesSkippedOversized: 1,
+        files: [],
+        totalSymbols: 0,
+      },
       candidatePairs: [],
       verification: {
         mode: "agentic",
@@ -299,7 +316,10 @@ describe("DocGuard CLI & Reporting (REPT-01 & REPT-02)", () => {
               critique_notes: "Verified real contradiction against OpenAPI spec.",
             });
           }
-          if (prompt.userPrompt.includes("guides/customers.mdx") && prompt.userPrompt.includes("POST /customers")) {
+          if (
+            prompt.userPrompt.includes("guides/customers.mdx") &&
+            prompt.userPrompt.includes("POST /customers")
+          ) {
             return JSON.stringify({
               is_contradiction: true,
               category: "WRONG_METHOD",
@@ -340,7 +360,9 @@ describe("DocGuard CLI & Reporting (REPT-01 & REPT-02)", () => {
           tmpDir,
         ],
         {
-          stdout: (t) => { stdout += t; },
+          stdout: (t) => {
+            stdout += t;
+          },
           llmClient: agenticClient,
         },
       );

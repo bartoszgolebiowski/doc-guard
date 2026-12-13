@@ -9,7 +9,13 @@ import {
   extractContractFacts,
   type LlmClient,
 } from "../core/index.js";
-import { CLI_USAGE, CliArgumentError, parseCliArgs, type ReportFormat } from "./args.js";
+import {
+  CLI_USAGE,
+  CliArgumentError,
+  parseCliArgs,
+  type ParsedCliArgs,
+  type ReportFormat,
+} from "./args.js";
 import { renderMarkdownReport, type ReportContext } from "./reporter.js";
 import { renderAgentJsonReport } from "./reporters/agent-reporter.js";
 import { renderHtmlReport } from "./reporters/html-reporter.js";
@@ -81,15 +87,12 @@ async function emitReports(
   }
 }
 
-export async function runCli(
-  argv: readonly string[],
-  deps?: RunCliDeps,
-): Promise<number> {
+export async function runCli(argv: readonly string[], deps?: RunCliDeps): Promise<number> {
   const stdout = deps?.stdout ?? ((text: string) => process.stdout.write(text));
   const stderr = deps?.stderr ?? ((text: string) => process.stderr.write(text));
   const env = deps?.env ?? process.env;
 
-  let parsed;
+  let parsed: ParsedCliArgs;
   try {
     parsed = parseCliArgs(argv);
   } catch (err) {
@@ -113,7 +116,9 @@ export async function runCli(
     const extraction = await extractContractFacts(parsed.specPath);
 
     // 2. Fail-fast LLM config check before scanning large doc repos on non-dry-run
-    const timeoutFromEnv = env["DOCGUARD_TIMEOUT_MS"] ? Number(env["DOCGUARD_TIMEOUT_MS"]) : undefined;
+    const timeoutFromEnv = env["DOCGUARD_TIMEOUT_MS"]
+      ? Number(env["DOCGUARD_TIMEOUT_MS"])
+      : undefined;
     const llmClient = parsed.dryRun
       ? undefined
       : (deps?.llmClient ??
@@ -189,9 +194,7 @@ export async function runCli(
       stdout,
     );
 
-    return verification.confirmedFindings > 0
-      ? EXIT_CODE_DRIFT_FOUND
-      : EXIT_CODE_CLEAN;
+    return verification.confirmedFindings > 0 ? EXIT_CODE_DRIFT_FOUND : EXIT_CODE_CLEAN;
   } catch (err) {
     if (err instanceof SpecLoadError) {
       stderr(`Spec Error [${err.code}]: ${err.message}\n`);

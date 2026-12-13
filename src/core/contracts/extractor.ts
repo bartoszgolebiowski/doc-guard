@@ -74,9 +74,7 @@ function parseServerOrigin(serverObj: unknown): ServerOrigin | undefined {
 
   // Handle unexpanded template variables in URL/host safely
   const hasTemplateVar = /\{[^}]+\}/.test(expandedUrl);
-  const parseable = hasTemplateVar
-    ? expandedUrl.replace(/\{[^}]+\}/g, "placeholder")
-    : expandedUrl;
+  const parseable = hasTemplateVar ? expandedUrl.replace(/\{[^}]+\}/g, "placeholder") : expandedUrl;
 
   try {
     const parsed = new URL(parseable);
@@ -318,8 +316,7 @@ function resolveEffectiveAuth(
           });
         } else if (type === "apiKey") {
           const loc = schemeDef["in"];
-          const location =
-            loc === "header" || loc === "query" || loc === "cookie" ? loc : "header";
+          const location = loc === "header" || loc === "query" || loc === "cookie" ? loc : "header";
           const headerOrParamName =
             typeof schemeDef["name"] === "string" ? schemeDef["name"] : schemeName;
           andGroup.push({
@@ -442,19 +439,14 @@ export async function extractContractFacts(specPath: string): Promise<Extraction
 
       const opServers = extractServers(op["servers"]);
       const effectiveServers =
-        opServers.length > 0
-          ? opServers
-          : pathServers.length > 0
-            ? pathServers
-            : rootServers;
+        opServers.length > 0 ? opServers : pathServers.length > 0 ? pathServers : rootServers;
 
       const parameters = extractMergedParameters(pathParams, op["parameters"]);
       const auth = resolveEffectiveAuth(rootSecurity, op["security"], securitySchemes);
       const requestBodies = extractRequestBodies(op["requestBody"]);
       const responses = extractResponses(op["responses"]);
       const deprecated = op["deprecated"] === true;
-      const operationId =
-        typeof op["operationId"] === "string" ? op["operationId"] : undefined;
+      const operationId = typeof op["operationId"] === "string" ? op["operationId"] : undefined;
 
       facts.push({
         operationKey: `${method} ${pathTemplate}`,
@@ -471,7 +463,9 @@ export async function extractContractFacts(specPath: string): Promise<Extraction
     }
   }
 
-  facts.sort((a, b) => (a.operationKey < b.operationKey ? -1 : a.operationKey > b.operationKey ? 1 : 0));
+  facts.sort((a, b) =>
+    a.operationKey < b.operationKey ? -1 : a.operationKey > b.operationKey ? 1 : 0,
+  );
 
   return {
     specVersion: loaded.specVersion,

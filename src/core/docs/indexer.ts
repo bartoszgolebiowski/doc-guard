@@ -19,12 +19,7 @@ export async function buildDocIndex(
 
   for (const file of discovered) {
     const content = await readFile(file.absolutePath, "utf8");
-    const fileIndex = scanDocContent(
-      file.relativePath,
-      file.absolutePath,
-      content,
-      file.isLlmsTxt,
-    );
+    const fileIndex = scanDocContent(file.relativePath, file.absolutePath, content, file.isLlmsTxt);
     fileIndexes.push(fileIndex);
     totalSymbols += fileIndex.symbols.length;
   }

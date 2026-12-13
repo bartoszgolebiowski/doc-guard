@@ -47,9 +47,8 @@ function parseDocumentedTarget(rawUrlOrPath: string): ParsedTarget | undefined {
   }
 
   // Handle placeholder prefix like $BASE_URL/v2/customers or <BASE_URL>/customers
-  const varPrefixMatch = /^(\$[A-Za-z_][A-Za-z0-9_]*|\$\{[^}]+\}|<[^>]+>|\{\{[^}]+\}\})(\/.*)$/.exec(
-    trimmed,
-  );
+  const varPrefixMatch =
+    /^(\$[A-Za-z_][A-Za-z0-9_]*|\$\{[^}]+\}|<[^>]+>|\{\{[^}]+\}\})(\/.*)$/.exec(trimmed);
   if (varPrefixMatch && varPrefixMatch[2]) {
     return {
       isPlaceholderHost: true,
@@ -185,15 +184,16 @@ export interface CompiledContractIndex {
   readonly allServers: readonly ServerOrigin[];
   readonly concreteSpecHosts: ReadonlySet<string>;
   readonly factsByPath: ReadonlyMap<string, readonly ContractFact[]>;
-  readonly templatesBySegCount: ReadonlyMap<number, readonly { template: string; segs: readonly string[] }[]>;
+  readonly templatesBySegCount: ReadonlyMap<
+    number,
+    readonly { template: string; segs: readonly string[] }[]
+  >;
 }
 
 export function compileContractIndex(extraction: ExtractionResult): CompiledContractIndex {
   const allServers = collectAllServers(extraction);
   const concreteSpecHosts = new Set(
-    allServers
-      .filter((s) => !s.isPlaceholderHost && s.host)
-      .map((s) => s.host!.toLowerCase()),
+    allServers.filter((s) => !s.isPlaceholderHost && s.host).map((s) => s.host!.toLowerCase()),
   );
 
   const factsByPath = new Map<string, ContractFact[]>();
@@ -305,10 +305,7 @@ export function matchSymbolWithIndex(
       if (score > bestScore) {
         bestScore = score;
         bestTemplates = [{ template, normalizedPath: candidatePath }];
-      } else if (
-        score === bestScore &&
-        !bestTemplates.some((item) => item.template === template)
-      ) {
+      } else if (score === bestScore && !bestTemplates.some((item) => item.template === template)) {
         bestTemplates.push({ template, normalizedPath: candidatePath });
       }
     }

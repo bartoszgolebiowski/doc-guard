@@ -100,20 +100,34 @@ describe("PathMatcher & CandidatePair Builder (DISC-02)", () => {
   it("does NOT emit noisy UNMATCHED_SPEC_ORIGIN_PATH for bare root/docs links on spec host without HTTP method", async () => {
     const extraction = await extractContractFacts(SPEC_PATH);
     const rootLink = matchSymbolToContracts(
-      makeSymbol({ kind: "URL_REF", method: undefined, inCodeBlock: false, rawUrlOrPath: "https://api.acme.com/" }),
+      makeSymbol({
+        kind: "URL_REF",
+        method: undefined,
+        inCodeBlock: false,
+        rawUrlOrPath: "https://api.acme.com/",
+      }),
       extraction,
     );
     expect(rootLink).toHaveLength(0);
 
     const marketingLink = matchSymbolToContracts(
-      makeSymbol({ kind: "URL_REF", method: undefined, inCodeBlock: false, rawUrlOrPath: "https://api.acme.com/pricing" }),
+      makeSymbol({
+        kind: "URL_REF",
+        method: undefined,
+        inCodeBlock: false,
+        rawUrlOrPath: "https://api.acme.com/pricing",
+      }),
       extraction,
     );
     expect(marketingLink).toHaveLength(0);
 
     // Stale v1 endpoint WITH curl/method DOES trigger UNMATCHED_SPEC_ORIGIN_PATH
     const staleVersion = matchSymbolToContracts(
-      makeSymbol({ kind: "CURL", method: "POST", rawUrlOrPath: "https://api.acme.com/v1/customers" }),
+      makeSymbol({
+        kind: "CURL",
+        method: "POST",
+        rawUrlOrPath: "https://api.acme.com/v1/customers",
+      }),
       extraction,
     );
     expect(staleVersion).toHaveLength(1);
@@ -162,7 +176,14 @@ describe("PathMatcher & CandidatePair Builder (DISC-02)", () => {
       operationKey: `GET /v2/resources-${i}/{id}`,
       method: "GET" as const,
       pathTemplate: `/resources-${i}/{id}`,
-      servers: [{ rawUrl: "https://api.scale.dev/v2", host: "api.scale.dev", basePath: "/v2", isPlaceholderHost: false }],
+      servers: [
+        {
+          rawUrl: "https://api.scale.dev/v2",
+          host: "api.scale.dev",
+          basePath: "/v2",
+          isPlaceholderHost: false,
+        },
+      ],
       deprecated: false,
       auth: [],
       parameters: [],
@@ -188,7 +209,14 @@ describe("PathMatcher & CandidatePair Builder (DISC-02)", () => {
     const pairs = buildCandidatePairs(
       {
         specVersion: "3.1.0",
-        servers: [{ rawUrl: "https://api.scale.dev/v2", host: "api.scale.dev", basePath: "/v2", isPlaceholderHost: false }],
+        servers: [
+          {
+            rawUrl: "https://api.scale.dev/v2",
+            host: "api.scale.dev",
+            basePath: "/v2",
+            isPlaceholderHost: false,
+          },
+        ],
         facts,
         warnings: [],
       },

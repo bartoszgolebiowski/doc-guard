@@ -80,7 +80,8 @@ export function parseCriticVerdict(rawResponse: string): CriticVerdict {
     throw new Error("Critic verdict must be a JSON object.");
   }
   const obj = parsed as Record<string, unknown>;
-  const rawDecision = typeof obj["decision"] === "string" ? obj["decision"].trim().toUpperCase() : "";
+  const rawDecision =
+    typeof obj["decision"] === "string" ? obj["decision"].trim().toUpperCase() : "";
   if (!DECISION_SET.has(rawDecision)) {
     throw new Error(`Invalid Critic decision: ${String(obj["decision"])}`);
   }
@@ -94,9 +95,7 @@ export function parseCriticVerdict(rawResponse: string): CriticVerdict {
     throw new Error("Critic adjusted_confidence must be a number between 0.0 and 1.0.");
   }
   const critiqueNotes =
-    typeof obj["critique_notes"] === "string"
-      ? enforceMaxTwoSentences(obj["critique_notes"])
-      : "";
+    typeof obj["critique_notes"] === "string" ? enforceMaxTwoSentences(obj["critique_notes"]) : "";
 
   let revisedCategory: ContradictionCategory | null = null;
   if (typeof obj["revised_category"] === "string" && obj["revised_category"].trim()) {
@@ -246,9 +245,7 @@ export async function runAgenticVerification(
   for (let attempt = 0; attempt <= maxSchemaRepairs; attempt += 1) {
     const start = performance.now();
     const promptToSend =
-      attempt === 0
-        ? basePrompt
-        : buildSchemaRepairPrompt(basePrompt, lastRaw, lastParseErr);
+      attempt === 0 ? basePrompt : buildSchemaRepairPrompt(basePrompt, lastRaw, lastParseErr);
 
     if (attempt > 0) {
       schemaRepairRetries += 1;
@@ -347,10 +344,16 @@ export async function runAgenticVerification(
           origSnippet = null;
           replSnippet = null;
         } else {
-          if (critic.revised_original_snippet !== null && critic.revised_original_snippet !== undefined) {
+          if (
+            critic.revised_original_snippet !== null &&
+            critic.revised_original_snippet !== undefined
+          ) {
             origSnippet = critic.revised_original_snippet;
           }
-          if (critic.revised_replacement_snippet !== null && critic.revised_replacement_snippet !== undefined) {
+          if (
+            critic.revised_replacement_snippet !== null &&
+            critic.revised_replacement_snippet !== undefined
+          ) {
             replSnippet = critic.revised_replacement_snippet;
           }
         }

@@ -36,9 +36,7 @@ function extractMarkdownHeadings(text: string): string[] {
 }
 
 function countCodeFenceLines(text: string): number {
-  return text
-    .split("\n")
-    .filter((line) => /^\s*([`~]{3,})/.test(line)).length;
+  return text.split("\n").filter((line) => /^\s*([`~]{3,})/.test(line)).length;
 }
 
 /**

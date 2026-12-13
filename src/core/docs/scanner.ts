@@ -73,17 +73,17 @@ function tokenizeShellCommand(cmd: string): string[] {
   const tokens: string[] = [];
   let current = "";
   let quote: "'" | '"' | null = null;
-  let escape = false;
+  let isEscaped = false;
 
   for (let i = 0; i < cmd.length; i += 1) {
     const ch = cmd[i]!;
-    if (escape) {
+    if (isEscaped) {
       current += ch;
-      escape = false;
+      isEscaped = false;
       continue;
     }
     if (ch === "\\" && quote !== "'") {
-      escape = true;
+      isEscaped = true;
       continue;
     }
     if (quote !== null) {

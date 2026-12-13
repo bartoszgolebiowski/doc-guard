@@ -89,12 +89,12 @@ describe("DriftVerifier & Guardrails (VERF-01..04)", () => {
     const parsed = parseAndValidateVerdict(fenced);
     expect(parsed.is_contradiction).toBe(true);
     expect(parsed.category).toBe("WRONG_METHOD");
-    expect(parsed.explanation).toBe(
-      "The doc uses PUT in v2.0. The OpenAPI spec requires POST.",
-    );
+    expect(parsed.explanation).toBe("The doc uses PUT in v2.0. The OpenAPI spec requires POST.");
 
     expect(enforceMaxTwoSentences("One 0.85 value. Two! Three?")).toBe("One 0.85 value. Two!");
-    expect(() => parseAndValidateVerdict('{"is_contradiction": true, "confidence": 1.5}')).toThrow();
+    expect(() =>
+      parseAndValidateVerdict('{"is_contradiction": true, "confidence": 1.5}'),
+    ).toThrow();
   });
 
   it("enforces VERF-04 Minimal Diff unique-snippet and no-unrelated-deletion guardrails", () => {
@@ -273,7 +273,9 @@ describe("DriftVerifier & Guardrails (VERF-01..04)", () => {
       attempts += 1;
       lastEndpoint = String(input);
       if (attempts === 1) {
-        return new Response(JSON.stringify({ error: { message: "Rate limited" } }), { status: 429 });
+        return new Response(JSON.stringify({ error: { message: "Rate limited" } }), {
+          status: 429,
+        });
       }
       return new Response(
         JSON.stringify({ choices: [{ message: { content: '{"is_contradiction":false}' } }] }),

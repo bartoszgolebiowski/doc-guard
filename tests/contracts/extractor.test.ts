@@ -48,11 +48,7 @@ describe("ContractExtractor (SPEC-01 & SPEC-02)", () => {
 
     const reqSchema = createCustomer.requestBodies[0]?.schema;
     expect(reqSchema?.required).toEqual(["email", "plan_tier"]);
-    expect(reqSchema?.properties?.["plan_tier"]?.enum).toEqual([
-      "starter",
-      "growth",
-      "enterprise",
-    ]);
+    expect(reqSchema?.properties?.["plan_tier"]?.enum).toEqual(["starter", "growth", "enterprise"]);
     expect(reqSchema?.properties?.["nickname"]?.types).toEqual(["string"]);
     expect(reqSchema?.properties?.["nickname"]?.nullable).toBe(true);
     expect(reqSchema?.properties?.["billing_target"]?.oneOf).toHaveLength(2);
@@ -237,7 +233,11 @@ describe("ContractExtractor (SPEC-01 & SPEC-02)", () => {
       // Cross-file same-pointer name (#/components/schemas/Shared in root -> ext.yaml -> #/components/schemas/Shared in ext.yaml) resolved without false cycle
       expect(props?.["shared"]?.properties?.["code"]?.types).toEqual(["integer"]);
       // file:// URI blocked
-      expect(result.warnings.some((w) => w.code === "BLOCKED_PATH_TRAVERSAL_REF" && w.pointer === "file:///etc/passwd")).toBe(true);
+      expect(
+        result.warnings.some(
+          (w) => w.code === "BLOCKED_PATH_TRAVERSAL_REF" && w.pointer === "file:///etc/passwd",
+        ),
+      ).toBe(true);
       // UnusedCycle in components did NOT emit false CIRCULAR_REF warning
       expect(result.warnings.some((w) => w.code === "CIRCULAR_REF")).toBe(false);
     } finally {

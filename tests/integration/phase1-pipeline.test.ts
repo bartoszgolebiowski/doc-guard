@@ -1,10 +1,6 @@
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import {
-  buildCandidatePairs,
-  buildDocIndex,
-  extractContractFacts,
-} from "../../src/core/index.js";
+import { buildCandidatePairs, buildDocIndex, extractContractFacts } from "../../src/core/index.js";
 
 const SPEC_PATH = path.resolve("tests/fixtures/openapi/acme-v31.yaml");
 const DOCS_DIR = path.resolve("tests/fixtures/docs");

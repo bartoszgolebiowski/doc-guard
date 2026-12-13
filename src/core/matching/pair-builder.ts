@@ -5,11 +5,7 @@ import type {
   DocSymbol,
   ExtractionResult,
 } from "../types.js";
-import {
-  compileContractIndex,
-  matchSymbolWithIndex,
-  type SymbolMatch,
-} from "./path-matcher.js";
+import { compileContractIndex, matchSymbolWithIndex, type SymbolMatch } from "./path-matcher.js";
 
 export interface BuildCandidatePairsOptions {
   readonly contextLines?: number;

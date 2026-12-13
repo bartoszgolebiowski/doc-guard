@@ -79,7 +79,9 @@ function renderScanSummary(ctx: ReportContext): string[] {
     const capped = ctx.candidatePairs.length - previewCap;
     lines.push(`| Candidate Pairs Checked | 0 (dry run) |`);
     if (ctx.maxChecks !== undefined) {
-      lines.push(`| Planned Checks (--max-checks=${ctx.maxChecks}) | ${previewCap} (${capped} capped) |`);
+      lines.push(
+        `| Planned Checks (--max-checks=${ctx.maxChecks}) | ${previewCap} (${capped} capped) |`,
+      );
     }
   } else if (v) {
     lines.push(`| Candidate Pairs Checked | ${v.checkedPairs} |`);
@@ -134,7 +136,10 @@ function renderDryRunPreview(pairs: readonly CandidatePair[]): string[] {
       const target =
         pair.contractFact?.operationKey ??
         (pair.relatedFacts && pair.relatedFacts.length > 0
-          ? pair.relatedFacts.map((f) => f.operationKey).slice(0, 3).join(", ")
+          ? pair.relatedFacts
+              .map((f) => f.operationKey)
+              .slice(0, 3)
+              .join(", ")
           : "N/A");
       lines.push(
         `| P${pair.priority} | L${pair.symbolStartLine}-L${pair.symbolEndLine} | \`${pair.matchType}\` | \`${target}\` |`,

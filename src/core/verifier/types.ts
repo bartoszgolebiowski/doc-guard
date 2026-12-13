@@ -66,10 +66,7 @@ export interface CriticVerdict {
   readonly omit_diff?: boolean;
 }
 
-export type MinimalDiffStatus =
-  | "VALID"
-  | "FALLBACK_EXPLANATION_ONLY"
-  | "NOT_PROVIDED";
+export type MinimalDiffStatus = "VALID" | "FALLBACK_EXPLANATION_ONLY" | "NOT_PROVIDED";
 
 export interface VerifiedFinding {
   readonly pairId: string;

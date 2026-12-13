@@ -130,7 +130,8 @@ describe("Agentic Detective -> Critic -> Snippet-Repair Workflow", () => {
         return JSON.stringify({
           decision: "REJECT",
           adjusted_confidence: 0.15,
-          critique_notes: "Historical v2-to-v3 migration note explicitly describing legacy behavior.",
+          critique_notes:
+            "Historical v2-to-v3 migration note explicitly describing legacy behavior.",
           revised_category: null,
           revised_severity: null,
           revised_explanation: null,
@@ -244,7 +245,8 @@ describe("Agentic Detective -> Critic -> Snippet-Repair Workflow", () => {
             return JSON.stringify({
               decision: "REVISE",
               adjusted_confidence: 0.9,
-              critique_notes: "Absent from OpenAPI spec, but GET /oauth/grants is unrelated; omit diff.",
+              critique_notes:
+                "Absent from OpenAPI spec, but GET /oauth/grants is unrelated; omit diff.",
               omit_diff: true,
             });
           }

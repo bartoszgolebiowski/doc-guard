@@ -30,7 +30,11 @@ function lookupJsonPointer(root: unknown, pointer: string): { found: boolean; va
   if (pointer === "" || pointer === "#") {
     return { found: true, value: root };
   }
-  const normalized = pointer.startsWith("#/") ? pointer.slice(2) : pointer.startsWith("/") ? pointer.slice(1) : pointer;
+  const normalized = pointer.startsWith("#/")
+    ? pointer.slice(2)
+    : pointer.startsWith("/")
+      ? pointer.slice(1)
+      : pointer;
   const segments = normalized.split("/").map(decodeJsonPointerSegment);
 
   let current: unknown = root;
@@ -126,7 +130,10 @@ export function resolveOpenApiRefs(
     // Keep resolved path if specDir is virtual
   }
 
-  const loadLocalFile = (filePath: string, originalRef: string): Record<string, unknown> | undefined => {
+  const loadLocalFile = (
+    filePath: string,
+    originalRef: string,
+  ): Record<string, unknown> | undefined => {
     const resolvedFile = path.resolve(filePath);
     if (!isPathInsideRoot(rootBoundaryDir, resolvedFile)) {
       addWarning({

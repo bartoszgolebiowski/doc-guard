@@ -1,7 +1,27 @@
 {
   "name": "docguard",
   "version": "1.0.0",
-  "description": "Deterministic-plus-semantic OpenAPI documentation truth linter CLI",
+  "description": "Deterministic-plus-agentic OpenAPI documentation truth linter CLI",
+  "license": "MIT",
+  "author": "Bartosz Golebiowski <bartosz.golebiowski24@gmail.com>",
+  "homepage": "https://bartoszgolebiowski.github.io/docguard-docs/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/bartoszgolebiowski/doc-guard.git"
+  },
+  "keywords": [
+    "openapi",
+    "documentation",
+    "linter",
+    "drift",
+    "llms-txt",
+    "devrel",
+    "cli",
+    "swagger"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
   "type": "module",
   "engines": {
     "node": ">=20.0.0"
@@ -11,6 +31,8 @@
   },
   "files": [
     "dist",
+    "README.md",
+    "LICENSE",
     "package.json"
   ],
   "exports": {
@@ -26,6 +48,10 @@
   "scripts": {
     "build": "tsc",
     "typecheck": "tsc --noEmit",
+    "format": "biome format --write src tests",
+    "format:check": "biome format src tests",
+    "lint": "biome lint src tests",
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run build",
     "test": "vitest run",
     "test:watch": "vitest",
     "docs:dev": "vitepress dev docs",
@@ -38,6 +64,7 @@
     "yaml": "^2.7.0"
   },
   "devDependencies": {
+    "@biomejs/biome": "^2.6.11",
     "@types/node": "^22.13.10",
     "@types/picomatch": "^4.0.0",
     "typescript": "^5.8.2",

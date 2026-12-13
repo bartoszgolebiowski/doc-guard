@@ -1,11 +1,4 @@
-export type HttpMethod =
-  | "GET"
-  | "POST"
-  | "PUT"
-  | "PATCH"
-  | "DELETE"
-  | "HEAD"
-  | "OPTIONS";
+export type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD" | "OPTIONS";
 
 export interface ServerOrigin {
   readonly rawUrl: string;
@@ -99,12 +92,7 @@ export interface ExtractionResult {
 }
 
 export type DocSymbolKind =
-  | "CURL"
-  | "RAW_HTTP"
-  | "HTTP_CLIENT"
-  | "INLINE_REF"
-  | "URL_REF"
-  | "JSON_BLOCK";
+  "CURL" | "RAW_HTTP" | "HTTP_CLIENT" | "INLINE_REF" | "URL_REF" | "JSON_BLOCK";
 
 export interface DocSymbol {
   readonly kind: DocSymbolKind;
