@@ -437,5 +437,259 @@
       "original_snippet": null,
       "replacement_snippet": null
     }
+  },
+  {
+    "id": "rw-curl-missing-G-flag",
+    "label": "TRUE_CONTRADICTION",
+    "expectedCategory": "WRONG_METHOD",
+    "provenance": "typesense/typesense-website (100-repo audit)",
+    "tier": "smoke",
+    "fragilityArea": "F2",
+    "mode": "agentic",
+    "assertions": {
+      "expectFlagged": true,
+      "allowedCategories": ["WRONG_METHOD"],
+      "expectValidDiff": true
+    },
+    "docFile": "guides/fetch-customer-query.md",
+    "docContent": "# Fetch Customer\n```bash\ncurl https://api.golden.dev/v2/customers/cus_123 \\\n  -H \"Authorization: Bearer <YOUR_API_KEY>\" \\\n  --data-urlencode \"expand=billing\"\n```\n",
+    "replayVerdict": {
+      "is_contradiction": true,
+      "category": "WRONG_METHOD",
+      "severity": "HIGH",
+      "confidence": 0.96,
+      "contract_citation": "GET /customers/{id}",
+      "explanation": "Using --data-urlencode without -G sends a POST request, but /customers/{id} only supports GET and DELETE.",
+      "original_snippet": "curl https://api.golden.dev/v2/customers/cus_123 \\",
+      "replacement_snippet": "curl -G https://api.golden.dev/v2/customers/cus_123 \\"
+    }
+  },
+  {
+    "id": "rw-curl-missing-backslash",
+    "label": "TRUE_CONTRADICTION",
+    "expectedCategory": "WRONG_METHOD",
+    "provenance": "typesense/typesense-website 0.19.0/api/documents.md (100-repo audit)",
+    "tier": "release",
+    "fragilityArea": "F2",
+    "mode": "agentic",
+    "assertions": {
+      "expectFlagged": true,
+      "allowedCategories": ["WRONG_METHOD"],
+      "expectValidDiff": true
+    },
+    "docFile": "guides/import-orders.md",
+    "docContent": "# Create Customer\n```bash\ncurl https://api.golden.dev/v2/customers\n  -H \"Authorization: Bearer <YOUR_API_KEY>\"\n  -X POST -d '{\"email\":\"ada@example.com\",\"plan_tier\":\"starter\"}'\n```\n",
+    "replayVerdict": {
+      "is_contradiction": true,
+      "category": "WRONG_METHOD",
+      "severity": "HIGH",
+      "confidence": 0.95,
+      "contract_citation": "POST /customers",
+      "explanation": "Missing trailing backslashes causes curl to execute as GET /customers without -X POST or the request body.",
+      "original_snippet": "curl https://api.golden.dev/v2/customers\n  -H \"Authorization: Bearer <YOUR_API_KEY>\"",
+      "replacement_snippet": "curl https://api.golden.dev/v2/customers \\\n  -H \"Authorization: Bearer <YOUR_API_KEY>\" \\"
+    }
+  },
+  {
+    "id": "rw-response-field-camel-vs-snake",
+    "label": "TRUE_CONTRADICTION",
+    "expectedCategory": "RENAMED_OR_REMOVED_FIELD",
+    "provenance": "emicklei/melrose http.md (100-repo audit)",
+    "tier": "release",
+    "fragilityArea": "F2",
+    "mode": "agentic",
+    "assertions": {
+      "expectFlagged": true,
+      "allowedCategories": ["RENAMED_OR_REMOVED_FIELD"],
+      "expectValidDiff": true
+    },
+    "docFile": "guides/customer-response.md",
+    "docContent": "# Create Customer Response\nCalling `POST /v2/customers` returns:\n```json\n{\n  \"id\": \"cus_123\",\n  \"email\": \"ada@example.com\",\n  \"planTier\": \"pro\"\n}\n```\n",
+    "replayVerdict": {
+      "is_contradiction": true,
+      "category": "RENAMED_OR_REMOVED_FIELD",
+      "severity": "HIGH",
+      "confidence": 0.95,
+      "contract_citation": "POST /customers (201 response.properties.plan_tier)",
+      "explanation": "Response example uses camelCase `planTier`, but OpenAPI defines `plan_tier`.",
+      "original_snippet": "  \"planTier\": \"pro\"",
+      "replacement_snippet": "  \"plan_tier\": \"pro\""
+    }
+  },
+  {
+    "id": "rw-order-amount-string-type",
+    "label": "TRUE_CONTRADICTION",
+    "expectedCategory": "INCOMPATIBLE_TYPE_OR_ENUM",
+    "provenance": "orval-labs/orval react-query.mdx (100-repo audit)",
+    "tier": "release",
+    "fragilityArea": "F2",
+    "mode": "agentic",
+    "assertions": {
+      "expectFlagged": true,
+      "allowedCategories": ["INCOMPATIBLE_TYPE_OR_ENUM"],
+      "expectValidDiff": true
+    },
+    "docFile": "guides/create-order-js.md",
+    "docContent": "# Create Order (fetch)\n```ts\nawait fetch(\"https://api.golden.dev/v2/orders\", {\n  method: \"POST\",\n  headers: { Authorization: \"Bearer <YOUR_API_KEY>\", \"Content-Type\": \"application/json\" },\n  body: JSON.stringify({ customer_id: \"cus_123\", amount: \"500\", currency: \"USD\" }),\n});\n```\n",
+    "replayVerdict": {
+      "is_contradiction": true,
+      "category": "INCOMPATIBLE_TYPE_OR_ENUM",
+      "severity": "HIGH",
+      "confidence": 0.96,
+      "contract_citation": "POST /orders (requestBody.properties.amount: integer)",
+      "explanation": "The fetch example sends `amount` as a string `\"500\"`, but OpenAPI requires an integer.",
+      "original_snippet": "  body: JSON.stringify({ customer_id: \"cus_123\", amount: \"500\", currency: \"USD\" }),",
+      "replacement_snippet": "  body: JSON.stringify({ customer_id: \"cus_123\", amount: 500, currency: \"USD\" }),"
+    }
+  },
+  {
+    "id": "rw-agents-md-removed-endpoint",
+    "label": "TRUE_CONTRADICTION",
+    "expectedCategory": "REMOVED_OR_RENAMED_PATH",
+    "provenance": "open-horizon/oh-web-ui-nereid AGENTS.md (100-repo audit)",
+    "tier": "release",
+    "fragilityArea": "F2",
+    "mode": "agentic",
+    "assertions": {
+      "expectFlagged": true,
+      "allowedCategories": ["REMOVED_OR_RENAMED_PATH"]
+    },
+    "docFile": "AGENTS.md",
+    "docContent": "# Agent Billing Rules\nTo charge a customer, call:\n```bash\ncurl -X POST https://api.golden.dev/v2/billing/charges -H \"Authorization: Bearer <YOUR_API_KEY>\"\n```\n",
+    "replayVerdict": {
+      "is_contradiction": true,
+      "category": "REMOVED_OR_RENAMED_PATH",
+      "severity": "HIGH",
+      "confidence": 0.95,
+      "contract_citation": "POST /payments",
+      "explanation": "POST /v2/billing/charges is absent from the OpenAPI spec; payments use POST /payments.",
+      "original_snippet": "curl -X POST https://api.golden.dev/v2/billing/charges -H \"Authorization: Bearer <YOUR_API_KEY>\"",
+      "replacement_snippet": "curl -X POST https://api.golden.dev/v2/payments -H \"Authorization: Bearer <YOUR_API_KEY>\""
+    }
+  },
+  {
+    "id": "rw-trap-openapi-spec-self-url",
+    "label": "NON_CONTRADICTION",
+    "expectedCategory": null,
+    "allowlistTrap": "Spec-serving URL (/openapi.json) is not an API operation",
+    "provenance": "apache/apisix openapi-to-mcp.md (100-repo audit)",
+    "tier": "smoke",
+    "fragilityArea": "F1",
+    "mode": "agentic",
+    "assertions": {
+      "expectFlagged": false
+    },
+    "docFile": "guides/mcp-setup.md",
+    "docContent": "# MCP OpenAPI Setup\nPoint your OpenAPI-to-MCP bridge at `GET https://api.golden.dev/v2/openapi.json` to load the API schema.\n",
+    "replayVerdict": {
+      "is_contradiction": false,
+      "category": null,
+      "severity": null,
+      "confidence": 0.96,
+      "contract_citation": "servers[0].url",
+      "explanation": "The openapi.json URL serves the spec document itself and is not expected to be listed as an API operation.",
+      "original_snippet": null,
+      "replacement_snippet": null
+    }
+  },
+  {
+    "id": "rw-trap-truncated-prefix-ellipsis",
+    "label": "NON_CONTRADICTION",
+    "expectedCategory": null,
+    "allowlistTrap": "Truncated conceptual path prefix with ellipsis",
+    "provenance": "open-horizon/oh-web-ui-nereid AGENTS.md (100-repo audit)",
+    "tier": "release",
+    "fragilityArea": "F1",
+    "mode": "agentic",
+    "assertions": {
+      "expectFlagged": false
+    },
+    "docFile": "AGENTS.md",
+    "docContent": "# API Routing Convention\nAll customer endpoints live under `GET https://api.golden.dev/v2/customers/...`.\n",
+    "replayVerdict": {
+      "is_contradiction": false,
+      "category": null,
+      "severity": null,
+      "confidence": 0.95,
+      "contract_citation": "GET /customers/{id}",
+      "explanation": "Truncated conceptual prefix with ellipsis is allowlisted.",
+      "original_snippet": null,
+      "replacement_snippet": null
+    }
+  },
+  {
+    "id": "rw-trap-design-proposal-future",
+    "label": "NON_CONTRADICTION",
+    "expectedCategory": null,
+    "allowlistTrap": "Design proposal describing future unimplemented endpoint",
+    "provenance": "open-horizon/oh-web-ui-nereid DESIGN-auth-multitenancy.md (100-repo audit)",
+    "tier": "release",
+    "fragilityArea": "F2",
+    "mode": "agentic",
+    "assertions": {
+      "expectFlagged": false
+    },
+    "docFile": "docs/DESIGN-future-config.md",
+    "docContent": "# RFC Design Proposal (Not Yet Implemented)\nIn a future release, we propose adding `PUT https://api.golden.dev/v2/exchange-config` to configure tenant keys.\n",
+    "replayVerdict": {
+      "is_contradiction": false,
+      "category": null,
+      "severity": null,
+      "confidence": 0.95,
+      "contract_citation": "paths",
+      "explanation": "RFC design proposal describing a planned future endpoint is conceptual prose, not a live contradiction.",
+      "original_snippet": null,
+      "replacement_snippet": null
+    }
+  },
+  {
+    "id": "rw-trap-oauth-browser-redirect",
+    "label": "NON_CONTRADICTION",
+    "expectedCategory": null,
+    "allowlistTrap": "Browser OAuth authorize redirect URL outside JSON API paths",
+    "provenance": "resend llms-full.txt (100-repo audit)",
+    "tier": "release",
+    "fragilityArea": "F1",
+    "mode": "agentic",
+    "assertions": {
+      "expectFlagged": false
+    },
+    "docFile": "llms-full.txt",
+    "docContent": "# OAuth Consent Screen\nRedirect the user's browser to `GET https://api.golden.dev/v2/oauth/authorize?client_id=<CLIENT_ID>&response_type=code`.\n",
+    "replayVerdict": {
+      "is_contradiction": false,
+      "category": null,
+      "severity": null,
+      "confidence": 0.93,
+      "contract_citation": "components.securitySchemes",
+      "explanation": "Browser OAuth authorize redirect URL is not expected as a JSON API operation in OpenAPI paths.",
+      "original_snippet": null,
+      "replacement_snippet": null
+    }
+  },
+  {
+    "id": "rw-trap-redundant-query-valid-bearer",
+    "label": "NON_CONTRADICTION",
+    "expectedCategory": null,
+    "allowlistTrap": "Valid Bearer auth header present alongside extra query parameter",
+    "provenance": "chennqqi/godnslog CLI_USAGE.md (100-repo audit)",
+    "tier": "release",
+    "fragilityArea": "F1",
+    "mode": "agentic",
+    "assertions": {
+      "expectFlagged": false
+    },
+    "docFile": "guides/cli-auth.md",
+    "docContent": "# Fetch Customer\n```bash\ncurl -X GET \"https://api.golden.dev/v2/customers/cus_123?trace=1\" \\\n  -H \"Authorization: Bearer <YOUR_API_KEY>\"\n```\n",
+    "replayVerdict": {
+      "is_contradiction": false,
+      "category": null,
+      "severity": null,
+      "confidence": 0.96,
+      "contract_citation": "GET /customers/{id}",
+      "explanation": "Valid Authorization: Bearer header is present; extra query parameters do not break authentication.",
+      "original_snippet": null,
+      "replacement_snippet": null
+    }
   }
 ]

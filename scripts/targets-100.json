@@ -1,0 +1,1747 @@
+[
+  {
+    "slug": "langfuse",
+    "name": "Langfuse",
+    "category": "LLM Observability",
+    "specUrl": "https://raw.githubusercontent.com/langfuse/langfuse/main/web/public/generated/api/openapi.yml",
+    "specFilename": "openapi.yml",
+    "docsRepo": "https://github.com/langfuse/langfuse-docs.git",
+    "docsSubdir": "content",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**"
+    ]
+  },
+  {
+    "slug": "resend",
+    "name": "Resend",
+    "category": "Email API",
+    "specUrl": "https://raw.githubusercontent.com/resend/resend-openapi/main/resend.yaml",
+    "specFilename": "resend.yaml",
+    "llmsTxtUrl": "https://resend.com/docs/llms-full.txt",
+    "exclude": []
+  },
+  {
+    "slug": "meilisearch",
+    "name": "Meilisearch",
+    "category": "Search Engine",
+    "specUrl": "https://github.com/meilisearch/meilisearch/releases/latest/download/meilisearch-openapi.json",
+    "specFilename": "openapi.json",
+    "docsRepo": "https://github.com/meilisearch/documentation.git",
+    "docsSubdir": ".",
+    "exclude": [
+      "**/changelog/**",
+      "**/assets/**"
+    ]
+  },
+  {
+    "slug": "typesense",
+    "name": "Typesense",
+    "category": "Search Engine",
+    "specUrl": "https://raw.githubusercontent.com/typesense/typesense-api-spec/master/openapi.yml",
+    "specFilename": "openapi.yml",
+    "docsRepo": "https://github.com/typesense/typesense-website.git",
+    "docsSubdir": "docs-site/content",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**"
+    ]
+  },
+  {
+    "slug": "neon",
+    "name": "Neon",
+    "category": "Serverless Postgres",
+    "specUrl": "https://neon.tech/api_spec/release/v2.json",
+    "specFilename": "openapi.json",
+    "docsRepo": "https://github.com/neondatabase/website.git",
+    "docsSubdir": "content/docs",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**"
+    ]
+  },
+  {
+    "slug": "supabase",
+    "name": "Supabase Management API",
+    "category": "Postgres BaaS",
+    "specUrl": "https://api.supabase.com/api/v1-json",
+    "specFilename": "openapi.json",
+    "docsRepo": "https://github.com/supabase/supabase.git",
+    "docsSubdir": "apps/docs/content/guides",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**"
+    ]
+  },
+  {
+    "slug": "coolify",
+    "name": "Coolify",
+    "category": "Self-Hosting PaaS",
+    "specUrl": "https://raw.githubusercontent.com/coollabsio/coolify/v4.x/openapi.yaml",
+    "specFilename": "openapi.yaml",
+    "docsRepo": "https://github.com/coollabsio/coolify-docs.git",
+    "docsSubdir": "docs",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**"
+    ]
+  },
+  {
+    "slug": "calcom",
+    "name": "Cal.com",
+    "category": "Scheduling API",
+    "specUrl": "https://raw.githubusercontent.com/calcom/cal.com/main/docs/api-reference/v2/openapi.json",
+    "specFilename": "openapi.json",
+    "docsRepo": "https://github.com/calcom/cal.com.git",
+    "docsSubdir": "docs",
+    "exclude": [
+      "**/api-reference/**",
+      "**/changelog/**"
+    ]
+  },
+  {
+    "slug": "n8n",
+    "name": "n8n",
+    "category": "Workflow Automation",
+    "specUrl": "https://raw.githubusercontent.com/n8n-io/n8n/master/packages/cli/src/public-api/v1/openapi.yml",
+    "specFilename": "openapi.yml",
+    "docsRepo": "https://github.com/n8n-io/n8n-docs.git",
+    "docsSubdir": "docs/api",
+    "exclude": [
+      "**/changelog/**"
+    ]
+  },
+  {
+    "slug": "novu",
+    "name": "Novu",
+    "category": "Notification Infrastructure",
+    "specUrl": "https://api.novu.co/api-json",
+    "specFilename": "openapi.json",
+    "docsRepo": "https://github.com/novuhq/docs.git",
+    "docsSubdir": "content/docs",
+    "exclude": [
+      "**/changelog/**",
+      "**/api-reference/**"
+    ]
+  },
+  {
+    "slug": "orval-labs-orval",
+    "name": "orval",
+    "fullName": "orval-labs/orval",
+    "stars": 6697,
+    "category": "angular",
+    "specUrl": "https://raw.githubusercontent.com/orval-labs/orval/master/samples/pinia-colada/openapi.json",
+    "specFilename": "openapi.json",
+    "docsRepo": "https://github.com/orval-labs/orval.git",
+    "docsSubdir": "docs",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "apache-apisix",
+    "name": "apisix",
+    "fullName": "apache/apisix",
+    "stars": 17429,
+    "category": "ai-gateway",
+    "specUrl": "https://raw.githubusercontent.com/apache/apisix/master/t/spec/spec.json",
+    "specFilename": "spec.json",
+    "docsRepo": "https://github.com/apache/apisix.git",
+    "docsSubdir": "docs",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "scalar-scalar",
+    "name": "scalar",
+    "fullName": "scalar/scalar",
+    "stars": 16550,
+    "category": "api",
+    "specUrl": "https://raw.githubusercontent.com/scalar/scalar/main/projects/proxy-scalar-com/public/openapi.yaml",
+    "specFilename": "openapi.yaml",
+    "docsRepo": "https://github.com/scalar/scalar.git",
+    "docsSubdir": "documentation",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "openapitools-openapi-generator",
+    "name": "openapi-generator",
+    "fullName": "OpenAPITools/openapi-generator",
+    "stars": 26903,
+    "category": "api",
+    "specUrl": "https://raw.githubusercontent.com/OpenAPITools/openapi-generator/master/samples/client/echo_api/go/api/openapi.yaml",
+    "specFilename": "openapi.yaml",
+    "docsRepo": "https://github.com/OpenAPITools/openapi-generator.git",
+    "docsSubdir": "docs",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "ricosuter-nswag",
+    "name": "NSwag",
+    "fullName": "RicoSuter/NSwag",
+    "stars": 7371,
+    "category": "angular",
+    "specUrl": "https://raw.githubusercontent.com/RicoSuter/NSwag/master/src/NSwag.Sample.NET80/openapi.json",
+    "specFilename": "openapi.json",
+    "docsRepo": "https://github.com/RicoSuter/NSwag.git",
+    "docsSubdir": ".",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "ardatan-graphql-mesh",
+    "name": "graphql-mesh",
+    "fullName": "ardatan/graphql-mesh",
+    "stars": 3516,
+    "category": "gateway",
+    "specUrl": "https://raw.githubusercontent.com/ardatan/graphql-mesh/master/e2e/openapi-prune/openapi.json",
+    "specFilename": "openapi.json",
+    "docsRepo": "https://github.com/ardatan/graphql-mesh.git",
+    "docsSubdir": ".",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "msgbyte-tailchat",
+    "name": "tailchat",
+    "fullName": "msgbyte/tailchat",
+    "stars": 3651,
+    "category": "bot",
+    "specUrl": "https://raw.githubusercontent.com/msgbyte/tailchat/master/server/openapi.json",
+    "specFilename": "openapi.json",
+    "docsRepo": "https://github.com/msgbyte/tailchat.git",
+    "docsSubdir": "docs",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "bacen-pix-api",
+    "name": "pix-api",
+    "fullName": "bacen/pix-api",
+    "stars": 3022,
+    "category": "api",
+    "specUrl": "https://raw.githubusercontent.com/bacen/pix-api/master/openapi.yaml",
+    "specFilename": "openapi.yaml",
+    "docsRepo": "https://github.com/bacen/pix-api.git",
+    "docsSubdir": ".",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "apis-guru-openapi-directory",
+    "name": "openapi-directory",
+    "fullName": "APIs-guru/openapi-directory",
+    "stars": 4637,
+    "category": "api",
+    "specUrl": "https://raw.githubusercontent.com/APIs-guru/openapi-directory/main/APIs/hhs.gov/2/openapi.yaml",
+    "specFilename": "openapi.yaml",
+    "docsRepo": "https://github.com/APIs-guru/openapi-directory.git",
+    "docsSubdir": ".",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "fern-api-fern",
+    "name": "fern",
+    "fullName": "fern-api/fern",
+    "stars": 3844,
+    "category": "api",
+    "specUrl": "https://raw.githubusercontent.com/fern-api/fern/main/packages/wizard/templates/docs-starter/base/openapi.yaml",
+    "specFilename": "openapi.yaml",
+    "docsRepo": "https://github.com/fern-api/fern.git",
+    "docsSubdir": "docs",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "kubb-labs-kubb",
+    "name": "kubb",
+    "fullName": "kubb-labs/kubb",
+    "stars": 1876,
+    "category": "axios",
+    "specUrl": "https://raw.githubusercontent.com/kubb-labs/kubb/main/docker/runner/data/openapi.yaml",
+    "specFilename": "openapi.yaml",
+    "docsRepo": "https://github.com/kubb-labs/kubb.git",
+    "docsSubdir": "docs",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "oasdiff-oasdiff",
+    "name": "oasdiff",
+    "fullName": "oasdiff/oasdiff",
+    "stars": 1511,
+    "category": "breaking-changes",
+    "specUrl": "https://raw.githubusercontent.com/oasdiff/oasdiff/main/data/lint/openapi.yaml",
+    "specFilename": "openapi.yaml",
+    "docsRepo": "https://github.com/oasdiff/oasdiff.git",
+    "docsSubdir": "docs",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "spring-petclinic-spring-petclinic-rest",
+    "name": "spring-petclinic-rest",
+    "fullName": "spring-petclinic/spring-petclinic-rest",
+    "stars": 648,
+    "category": "hibernate",
+    "specUrl": "https://raw.githubusercontent.com/spring-petclinic/spring-petclinic-rest/master/src/main/resources/openapi.yml",
+    "specFilename": "openapi.yml",
+    "docsRepo": "https://github.com/spring-petclinic/spring-petclinic-rest.git",
+    "docsSubdir": ".",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "cloud-annotations-docusaurus-openapi",
+    "name": "docusaurus-openapi",
+    "fullName": "cloud-annotations/docusaurus-openapi",
+    "stars": 536,
+    "category": "api-documentation",
+    "specUrl": "https://raw.githubusercontent.com/cloud-annotations/docusaurus-openapi/main/packages/docusaurus-template-openapi/template/openapi.json",
+    "specFilename": "openapi.json",
+    "docsRepo": "https://github.com/cloud-annotations/docusaurus-openapi.git",
+    "docsSubdir": ".",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "redocly-redocly-cli",
+    "name": "redocly-cli",
+    "fullName": "Redocly/redocly-cli",
+    "stars": 1573,
+    "category": "api-governance",
+    "specUrl": "https://raw.githubusercontent.com/Redocly/redocly-cli/main/cookbook/configurable-rules/api-health/openapi.yaml",
+    "specFilename": "openapi.yaml",
+    "docsRepo": "https://github.com/Redocly/redocly-cli.git",
+    "docsSubdir": "docs",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "speakeasy-api-speakeasy",
+    "name": "speakeasy",
+    "fullName": "speakeasy-api/speakeasy",
+    "stars": 463,
+    "category": "ai",
+    "specUrl": "https://raw.githubusercontent.com/speakeasy-api/speakeasy/main/integration/resources/spec.yaml",
+    "specFilename": "spec.yaml",
+    "docsRepo": "https://github.com/speakeasy-api/speakeasy.git",
+    "docsSubdir": ".",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "rasonyang-ai-native-callcenter",
+    "name": "ai-native-callcenter",
+    "fullName": "rasonyang/ai-native-callcenter",
+    "stars": 1002,
+    "category": "ai-call-center",
+    "specUrl": "https://raw.githubusercontent.com/rasonyang/ai-native-callcenter/main/docs/openapi.json",
+    "specFilename": "openapi.json",
+    "docsRepo": "https://github.com/rasonyang/ai-native-callcenter.git",
+    "docsSubdir": "docs",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "helixml-helix",
+    "name": "helix",
+    "fullName": "helixml/helix",
+    "stars": 832,
+    "category": "agents",
+    "specUrl": "https://raw.githubusercontent.com/helixml/helix/main/openapi.json",
+    "specFilename": "openapi.json",
+    "docsRepo": "https://github.com/helixml/helix.git",
+    "docsSubdir": "docs",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "sidoh-esp8266-milight-hub",
+    "name": "esp8266_milight_hub",
+    "fullName": "sidoh/esp8266_milight_hub",
+    "stars": 1051,
+    "category": "easybulb",
+    "specUrl": "https://raw.githubusercontent.com/sidoh/esp8266_milight_hub/master/docs/openapi.yaml",
+    "specFilename": "openapi.yaml",
+    "docsRepo": "https://github.com/sidoh/esp8266_milight_hub.git",
+    "docsSubdir": ".",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "emicklei-melrose",
+    "name": "melrose",
+    "fullName": "emicklei/melrose",
+    "stars": 215,
+    "category": "golang",
+    "specUrl": "https://raw.githubusercontent.com/emicklei/melrose/master/docs/openapi.yaml",
+    "specFilename": "openapi.yaml",
+    "docsRepo": "https://github.com/emicklei/melrose.git",
+    "docsSubdir": "docs",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "jessepeterson-kmfddm",
+    "name": "kmfddm",
+    "fullName": "jessepeterson/kmfddm",
+    "stars": 93,
+    "category": "Go",
+    "specUrl": "https://raw.githubusercontent.com/jessepeterson/kmfddm/main/docs/openapi.yaml",
+    "specFilename": "openapi.yaml",
+    "docsRepo": "https://github.com/jessepeterson/kmfddm.git",
+    "docsSubdir": "docs",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "maximthomas-passwordless",
+    "name": "passwordless",
+    "fullName": "maximthomas/passwordless",
+    "stars": 57,
+    "category": "2fa",
+    "specUrl": "https://raw.githubusercontent.com/maximthomas/passwordless/master/docs/openapi.yaml",
+    "specFilename": "openapi.yaml",
+    "docsRepo": "https://github.com/maximthomas/passwordless.git",
+    "docsSubdir": ".",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "bfilestor-openclaw-manager",
+    "name": "openclaw-manager",
+    "fullName": "bfilestor/openclaw-manager",
+    "stars": 23,
+    "category": "Go",
+    "specUrl": "https://raw.githubusercontent.com/bfilestor/openclaw-manager/master/docs/openapi.yaml",
+    "specFilename": "openapi.yaml",
+    "docsRepo": "https://github.com/bfilestor/openclaw-manager.git",
+    "docsSubdir": "docs",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "sinovuyomlanjeni1-smart-campus-management-system",
+    "name": "Smart-Campus-Management-System",
+    "fullName": "sinovuyomlanjeni1/Smart-Campus-Management-System",
+    "stars": 26,
+    "category": "Java",
+    "specUrl": "https://raw.githubusercontent.com/sinovuyomlanjeni1/Smart-Campus-Management-System/main/docs/openapi.yaml",
+    "specFilename": "openapi.yaml",
+    "docsRepo": "https://github.com/sinovuyomlanjeni1/Smart-Campus-Management-System.git",
+    "docsSubdir": ".",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "chennqqi-godnslog",
+    "name": "godnslog",
+    "fullName": "chennqqi/godnslog",
+    "stars": 465,
+    "category": "dnslog",
+    "specUrl": "https://raw.githubusercontent.com/chennqqi/godnslog/Branch_2.x/docs/openapi.yaml",
+    "specFilename": "openapi.yaml",
+    "docsRepo": "https://github.com/chennqqi/godnslog.git",
+    "docsSubdir": "docs",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "catoth-antragsgruen",
+    "name": "antragsgruen",
+    "fullName": "CatoTH/antragsgruen",
+    "stars": 152,
+    "category": "amendments",
+    "specUrl": "https://raw.githubusercontent.com/CatoTH/antragsgruen/main/docs/openapi.yaml",
+    "specFilename": "openapi.yaml",
+    "docsRepo": "https://github.com/CatoTH/antragsgruen.git",
+    "docsSubdir": "docs",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "sdqri-rigel",
+    "name": "rigel",
+    "fullName": "sdqri/rigel",
+    "stars": 15,
+    "category": "go",
+    "specUrl": "https://raw.githubusercontent.com/sdqri/rigel/master/docs/openapi.yaml",
+    "specFilename": "openapi.yaml",
+    "docsRepo": "https://github.com/sdqri/rigel.git",
+    "docsSubdir": ".",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "apllozhang-omnirackng",
+    "name": "OmniRackNg",
+    "fullName": "apllozhang/OmniRackNg",
+    "stars": 190,
+    "category": "Go",
+    "specUrl": "https://raw.githubusercontent.com/apllozhang/OmniRackNg/main/docs/openapi.yaml",
+    "specFilename": "openapi.yaml",
+    "docsRepo": "https://github.com/apllozhang/OmniRackNg.git",
+    "docsSubdir": "docs",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "nathabonfim59-md-fetch",
+    "name": "md-fetch",
+    "fullName": "nathabonfim59/md-fetch",
+    "stars": 9,
+    "category": "ai-scraping",
+    "specUrl": "https://raw.githubusercontent.com/nathabonfim59/md-fetch/main/docs/openapi.yaml",
+    "specFilename": "openapi.yaml",
+    "docsRepo": "https://github.com/nathabonfim59/md-fetch.git",
+    "docsSubdir": "docs",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "ar-io-ar-io-observer",
+    "name": "ar-io-observer",
+    "fullName": "ar-io/ar-io-observer",
+    "stars": 17,
+    "category": "TypeScript",
+    "specUrl": "https://raw.githubusercontent.com/ar-io/ar-io-observer/develop/docs/openapi.yaml",
+    "specFilename": "openapi.yaml",
+    "docsRepo": "https://github.com/ar-io/ar-io-observer.git",
+    "docsSubdir": ".",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "ipinfo-csharp-old",
+    "name": "csharp-old",
+    "fullName": "ipinfo/csharp-old",
+    "stars": 25,
+    "category": "csharp",
+    "specUrl": "https://raw.githubusercontent.com/ipinfo/csharp-old/master/docs/openapi.yaml",
+    "specFilename": "openapi.yaml",
+    "docsRepo": "https://github.com/ipinfo/csharp-old.git",
+    "docsSubdir": ".",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "dangdangwalk-dangdang-walk",
+    "name": "dangdang-walk",
+    "fullName": "dangdangwalk/dangdang-walk",
+    "stars": 8,
+    "category": "TypeScript",
+    "specUrl": "https://raw.githubusercontent.com/dangdangwalk/dangdang-walk/main/docs/openapi.yaml",
+    "specFilename": "openapi.yaml",
+    "docsRepo": "https://github.com/dangdangwalk/dangdang-walk.git",
+    "docsSubdir": ".",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "ktololp-monero-farm-panel",
+    "name": "monero-farm-panel",
+    "fullName": "Ktololp/monero-farm-panel",
+    "stars": 6,
+    "category": "JavaScript",
+    "specUrl": "https://raw.githubusercontent.com/Ktololp/monero-farm-panel/main/docs/openapi.yaml",
+    "specFilename": "openapi.yaml",
+    "docsRepo": "https://github.com/Ktololp/monero-farm-panel.git",
+    "docsSubdir": "docs",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "superdesk-newsroom-core",
+    "name": "newsroom-core",
+    "fullName": "superdesk/newsroom-core",
+    "stars": 5,
+    "category": "Python",
+    "specUrl": "https://raw.githubusercontent.com/superdesk/newsroom-core/develop/docs/openapi.yaml",
+    "specFilename": "openapi.yaml",
+    "docsRepo": "https://github.com/superdesk/newsroom-core.git",
+    "docsSubdir": ".",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "micromdm-nanocmd",
+    "name": "nanocmd",
+    "fullName": "micromdm/nanocmd",
+    "stars": 17,
+    "category": "Go",
+    "specUrl": "https://raw.githubusercontent.com/micromdm/nanocmd/main/docs/openapi.yaml",
+    "specFilename": "openapi.yaml",
+    "docsRepo": "https://github.com/micromdm/nanocmd.git",
+    "docsSubdir": "docs",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "hmrc-phone-number-verification",
+    "name": "phone-number-verification",
+    "fullName": "hmrc/phone-number-verification",
+    "stars": 0,
+    "category": "Scala",
+    "specUrl": "https://raw.githubusercontent.com/hmrc/phone-number-verification/main/docs/openapi.yaml",
+    "specFilename": "openapi.yaml",
+    "docsRepo": "https://github.com/hmrc/phone-number-verification.git",
+    "docsSubdir": ".",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "noncedoqanda-realtimefitnesstracker",
+    "name": "RealTimeFitnessTracker",
+    "fullName": "NoncedoQanda/RealTimeFitnessTracker",
+    "stars": 39,
+    "category": "Java",
+    "specUrl": "https://raw.githubusercontent.com/NoncedoQanda/RealTimeFitnessTracker/main/docs/openapi.yaml",
+    "specFilename": "openapi.yaml",
+    "docsRepo": "https://github.com/NoncedoQanda/RealTimeFitnessTracker.git",
+    "docsSubdir": "docs",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "code-a2z-paisable",
+    "name": "paisable",
+    "fullName": "code-a2z/paisable",
+    "stars": 35,
+    "category": "axios",
+    "specUrl": "https://raw.githubusercontent.com/code-a2z/paisable/master/docs/openapi.yaml",
+    "specFilename": "openapi.yaml",
+    "docsRepo": "https://github.com/code-a2z/paisable.git",
+    "docsSubdir": ".",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "vgnapuga-effective-mobile-bankcards-test",
+    "name": "effective-mobile_bankCards_test",
+    "fullName": "vgnapuga/effective-mobile_bankCards_test",
+    "stars": 3,
+    "category": "Java",
+    "specUrl": "https://raw.githubusercontent.com/vgnapuga/effective-mobile_bankCards_test/main/docs/openapi.yaml",
+    "specFilename": "openapi.yaml",
+    "docsRepo": "https://github.com/vgnapuga/effective-mobile_bankCards_test.git",
+    "docsSubdir": ".",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "bibsysdev-dlr-lms-service",
+    "name": "dlr-lms-service",
+    "fullName": "BIBSYSDEV/dlr-lms-service",
+    "stars": 0,
+    "category": "Java",
+    "specUrl": "https://raw.githubusercontent.com/BIBSYSDEV/dlr-lms-service/main/docs/openapi.yaml",
+    "specFilename": "openapi.yaml",
+    "docsRepo": "https://github.com/BIBSYSDEV/dlr-lms-service.git",
+    "docsSubdir": ".",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "prachi-shah-ds-dbs",
+    "name": "DBS-",
+    "fullName": "prachi-shah-ds/DBS-",
+    "stars": 12,
+    "category": "HTML",
+    "specUrl": "https://raw.githubusercontent.com/prachi-shah-ds/DBS-/main/docs/openapi.yaml",
+    "specFilename": "openapi.yaml",
+    "docsRepo": "https://github.com/prachi-shah-ds/DBS-.git",
+    "docsSubdir": "docs",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "rechain-network-solutions-aiplatform",
+    "name": "AIPlatform",
+    "fullName": "REChain-Network-Solutions/AIPlatform",
+    "stars": 4,
+    "category": "ai",
+    "specUrl": "https://raw.githubusercontent.com/REChain-Network-Solutions/AIPlatform/main/docs/openapi.yaml",
+    "specFilename": "openapi.yaml",
+    "docsRepo": "https://github.com/REChain-Network-Solutions/AIPlatform.git",
+    "docsSubdir": "docs",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "hardiksinghbehl-redis-caching-java-spring-boot",
+    "name": "redis-caching-java-spring-boot",
+    "fullName": "hardikSinghBehl/redis-caching-java-spring-boot",
+    "stars": 31,
+    "category": "caching",
+    "specUrl": "https://raw.githubusercontent.com/hardikSinghBehl/redis-caching-java-spring-boot/main/docs/openapi.yaml",
+    "specFilename": "openapi.yaml",
+    "docsRepo": "https://github.com/hardikSinghBehl/redis-caching-java-spring-boot.git",
+    "docsSubdir": ".",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "voxmastery-fluctlightdb",
+    "name": "FluctlightDB",
+    "fullName": "voxmastery/FluctlightDB",
+    "stars": 13,
+    "category": "agent-memory",
+    "specUrl": "https://raw.githubusercontent.com/voxmastery/FluctlightDB/main/docs/openapi.yaml",
+    "specFilename": "openapi.yaml",
+    "docsRepo": "https://github.com/voxmastery/FluctlightDB.git",
+    "docsSubdir": "docs",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "suricats-surirobot-api-emotions",
+    "name": "surirobot-api-emotions",
+    "fullName": "suricats/surirobot-api-emotions",
+    "stars": 0,
+    "category": "api",
+    "specUrl": "https://raw.githubusercontent.com/suricats/surirobot-api-emotions/dev/docs/openapi.yaml",
+    "specFilename": "openapi.yaml",
+    "docsRepo": "https://github.com/suricats/surirobot-api-emotions.git",
+    "docsSubdir": ".",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "lsst-dm-uws-api-server",
+    "name": "uws-api-server",
+    "fullName": "lsst-dm/uws-api-server",
+    "stars": 0,
+    "category": "ivoa",
+    "specUrl": "https://raw.githubusercontent.com/lsst-dm/uws-api-server/main/docs/api/ocps_job_manager.openapi.yaml.js",
+    "specFilename": "ocps_job_manager.openapi.yaml.js",
+    "docsRepo": "https://github.com/lsst-dm/uws-api-server.git",
+    "docsSubdir": ".",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "lsst-dm-ocps-prototype",
+    "name": "ocps-prototype",
+    "fullName": "lsst-dm/ocps-prototype",
+    "stars": 0,
+    "category": "ocps",
+    "specUrl": "https://raw.githubusercontent.com/lsst-dm/ocps-prototype/main/docs/api/ocps_job_manager.openapi.yaml.js",
+    "specFilename": "ocps_job_manager.openapi.yaml.js",
+    "docsRepo": "https://github.com/lsst-dm/ocps-prototype.git",
+    "docsSubdir": ".",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "celeste-smith-event-booking-system",
+    "name": "event-booking-system",
+    "fullName": "celeste-smith/event-booking-system",
+    "stars": 3,
+    "category": "PHP",
+    "specUrl": "https://raw.githubusercontent.com/celeste-smith/event-booking-system/main/docs/openapi.yaml",
+    "specFilename": "openapi.yaml",
+    "docsRepo": "https://github.com/celeste-smith/event-booking-system.git",
+    "docsSubdir": ".",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "micromdm-nanoaxm",
+    "name": "nanoaxm",
+    "fullName": "micromdm/nanoaxm",
+    "stars": 5,
+    "category": "Go",
+    "specUrl": "https://raw.githubusercontent.com/micromdm/nanoaxm/main/docs/openapi.yaml",
+    "specFilename": "openapi.yaml",
+    "docsRepo": "https://github.com/micromdm/nanoaxm.git",
+    "docsSubdir": "docs",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "gxcsoccer-alphaarena",
+    "name": "AlphaArena",
+    "fullName": "gxcsoccer/AlphaArena",
+    "stars": 3,
+    "category": "HTML",
+    "specUrl": "https://raw.githubusercontent.com/gxcsoccer/AlphaArena/main/public/openapi.json",
+    "specFilename": "openapi.json",
+    "docsRepo": "https://github.com/gxcsoccer/AlphaArena.git",
+    "docsSubdir": "docs",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "open-horizon-oh-web-ui-nereid",
+    "name": "oh-web-ui-nereid",
+    "fullName": "open-horizon/oh-web-ui-nereid",
+    "stars": 2,
+    "category": "hacktoberfest",
+    "specUrl": "https://raw.githubusercontent.com/open-horizon/oh-web-ui-nereid/main/docs/openapi.yaml.deprecated",
+    "specFilename": "openapi.yaml.deprecated",
+    "docsRepo": "https://github.com/open-horizon/oh-web-ui-nereid.git",
+    "docsSubdir": ".",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "melisoftspa-sistemadeventas",
+    "name": "SistemaDeVentas",
+    "fullName": "melisoftspa/SistemaDeVentas",
+    "stars": 1,
+    "category": "C#",
+    "specUrl": "https://raw.githubusercontent.com/melisoftspa/SistemaDeVentas/main/docs/boleta/openapi.yaml.txt",
+    "specFilename": "openapi.yaml.txt",
+    "docsRepo": "https://github.com/melisoftspa/SistemaDeVentas.git",
+    "docsSubdir": ".",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "breeding-insight-bi-api",
+    "name": "bi-api",
+    "fullName": "Breeding-Insight/bi-api",
+    "stars": 8,
+    "category": "Java",
+    "specUrl": "https://raw.githubusercontent.com/Breeding-Insight/bi-api/develop/docs/openapi.yaml",
+    "specFilename": "openapi.yaml",
+    "docsRepo": "https://github.com/Breeding-Insight/bi-api.git",
+    "docsSubdir": ".",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "kpavlov-koog-spring-boot-assistant",
+    "name": "koog-spring-boot-assistant",
+    "fullName": "kpavlov/koog-spring-boot-assistant",
+    "stars": 10,
+    "category": "example",
+    "specUrl": "https://raw.githubusercontent.com/kpavlov/koog-spring-boot-assistant/main/docs/openapi.yaml",
+    "specFilename": "openapi.yaml",
+    "docsRepo": "https://github.com/kpavlov/koog-spring-boot-assistant.git",
+    "docsSubdir": ".",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "svbgabriel-deno-backend-test",
+    "name": "deno-backend-test",
+    "fullName": "svbgabriel/deno-backend-test",
+    "stars": 0,
+    "category": "deno",
+    "specUrl": "https://raw.githubusercontent.com/svbgabriel/deno-backend-test/dev/docs/openapi.yaml",
+    "specFilename": "openapi.yaml",
+    "docsRepo": "https://github.com/svbgabriel/deno-backend-test.git",
+    "docsSubdir": ".",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "neelkamath-crystal-skull",
+    "name": "crystal-skull",
+    "fullName": "neelkamath/crystal-skull",
+    "stars": 10,
+    "category": "api",
+    "specUrl": "https://raw.githubusercontent.com/neelkamath/crystal-skull/master/docs/openapi.yaml",
+    "specFilename": "openapi.yaml",
+    "docsRepo": "https://github.com/neelkamath/crystal-skull.git",
+    "docsSubdir": "docs",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "night2tl-test-website",
+    "name": "test-website",
+    "fullName": "night2tl/test-website",
+    "stars": 0,
+    "category": "HTML",
+    "specUrl": "https://raw.githubusercontent.com/night2tl/test-website/main/docs/openapi.yaml",
+    "specFilename": "openapi.yaml",
+    "docsRepo": "https://github.com/night2tl/test-website.git",
+    "docsSubdir": ".",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "methorz-openapi-generator",
+    "name": "openapi-generator",
+    "fullName": "MethorZ/openapi-generator",
+    "stars": 0,
+    "category": "api-documentation",
+    "specUrl": "https://raw.githubusercontent.com/MethorZ/openapi-generator/main/docs/openapi.yaml",
+    "specFilename": "openapi.yaml",
+    "docsRepo": "https://github.com/MethorZ/openapi-generator.git",
+    "docsSubdir": ".",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "kabeerjamal-openlearn",
+    "name": "OpenLearn",
+    "fullName": "KabeerJamal/OpenLearn",
+    "stars": 0,
+    "category": "JavaScript",
+    "specUrl": "https://raw.githubusercontent.com/KabeerJamal/OpenLearn/main/docs/openapi.yaml",
+    "specFilename": "openapi.yaml",
+    "docsRepo": "https://github.com/KabeerJamal/OpenLearn.git",
+    "docsSubdir": ".",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "stackgen-demo-dogeapi-presign",
+    "name": "DogeAPI-presign",
+    "fullName": "stackgen-demo/DogeAPI-presign",
+    "stars": 0,
+    "category": "Python",
+    "specUrl": "https://raw.githubusercontent.com/stackgen-demo/DogeAPI-presign/main/docs/openapi.yaml",
+    "specFilename": "openapi.yaml",
+    "docsRepo": "https://github.com/stackgen-demo/DogeAPI-presign.git",
+    "docsSubdir": ".",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "bluecld-qlink",
+    "name": "Qlink",
+    "fullName": "bluecld/Qlink",
+    "stars": 0,
+    "category": "Rich Text Format",
+    "specUrl": "https://raw.githubusercontent.com/bluecld/Qlink/main/docs/OPENAPI.yaml",
+    "specFilename": "OPENAPI.yaml",
+    "docsRepo": "https://github.com/bluecld/Qlink.git",
+    "docsSubdir": "docs",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "aptlogica-sereni-email-smtp",
+    "name": "sereni-email-smtp",
+    "fullName": "aptlogica/sereni-email-smtp",
+    "stars": 0,
+    "category": "backend-tools",
+    "specUrl": "https://raw.githubusercontent.com/aptlogica/sereni-email-smtp/master/docs/openapi.yaml",
+    "specFilename": "openapi.yaml",
+    "docsRepo": "https://github.com/aptlogica/sereni-email-smtp.git",
+    "docsSubdir": "docs",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "236sec-go-boilerplate",
+    "name": "go-boilerplate",
+    "fullName": "236sec/go-boilerplate",
+    "stars": 0,
+    "category": "Go",
+    "specUrl": "https://raw.githubusercontent.com/236sec/go-boilerplate/main/docs/openapi.yaml",
+    "specFilename": "openapi.yaml",
+    "docsRepo": "https://github.com/236sec/go-boilerplate.git",
+    "docsSubdir": ".",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "fitan-fxkit",
+    "name": "fxkit",
+    "fullName": "fitan/fxkit",
+    "stars": 0,
+    "category": "Go",
+    "specUrl": "https://raw.githubusercontent.com/fitan/fxkit/main/docs/openapi.yaml",
+    "specFilename": "openapi.yaml",
+    "docsRepo": "https://github.com/fitan/fxkit.git",
+    "docsSubdir": "docs",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "berkayoger-orcaquant",
+    "name": "OrcaQuant",
+    "fullName": "berkayoger/OrcaQuant",
+    "stars": 0,
+    "category": "Python",
+    "specUrl": "https://raw.githubusercontent.com/berkayoger/OrcaQuant/main/docs/openapi.yaml",
+    "specFilename": "openapi.yaml",
+    "docsRepo": "https://github.com/berkayoger/OrcaQuant.git",
+    "docsSubdir": "docs",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "sarfarajmulla-data-evos-backend",
+    "name": "evos-backend",
+    "fullName": "sarfarajmulla-data/evos-backend",
+    "stars": 0,
+    "category": "Python",
+    "specUrl": "https://raw.githubusercontent.com/sarfarajmulla-data/evos-backend/main/docs/openapi.yaml",
+    "specFilename": "openapi.yaml",
+    "docsRepo": "https://github.com/sarfarajmulla-data/evos-backend.git",
+    "docsSubdir": "docs",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "selcukyildirim-aegisbox",
+    "name": "AegisBox",
+    "fullName": "selcukyildirim/AegisBox",
+    "stars": 0,
+    "category": "Go",
+    "specUrl": "https://raw.githubusercontent.com/selcukyildirim/AegisBox/main/docs/openapi.yaml",
+    "specFilename": "openapi.yaml",
+    "docsRepo": "https://github.com/selcukyildirim/AegisBox.git",
+    "docsSubdir": ".",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "craneyboy222-building-a-startup-solo-is-ch-010116",
+    "name": "-building-a-startup-solo-is-ch-010116",
+    "fullName": "Craneyboy222/-building-a-startup-solo-is-ch-010116",
+    "stars": 0,
+    "category": "TypeScript",
+    "specUrl": "https://raw.githubusercontent.com/Craneyboy222/-building-a-startup-solo-is-ch-010116/main/docs/openapi.yaml",
+    "specFilename": "openapi.yaml",
+    "docsRepo": "https://github.com/Craneyboy222/-building-a-startup-solo-is-ch-010116.git",
+    "docsSubdir": ".",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "nitchaya-reddy-distributed-notification-platform",
+    "name": "distributed-notification-platform",
+    "fullName": "Nitchaya-Reddy/distributed-notification-platform",
+    "stars": 0,
+    "category": "Java",
+    "specUrl": "https://raw.githubusercontent.com/Nitchaya-Reddy/distributed-notification-platform/main/docs/openapi.yaml",
+    "specFilename": "openapi.yaml",
+    "docsRepo": "https://github.com/Nitchaya-Reddy/distributed-notification-platform.git",
+    "docsSubdir": "docs",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "rayaneamaro-projeto-final-fullcycle",
+    "name": "projeto_final_FullCycle",
+    "fullName": "rayaneamaro/projeto_final_FullCycle",
+    "stars": 0,
+    "category": "TypeScript",
+    "specUrl": "https://raw.githubusercontent.com/rayaneamaro/projeto_final_FullCycle/main/docs/openapi.yaml",
+    "specFilename": "openapi.yaml",
+    "docsRepo": "https://github.com/rayaneamaro/projeto_final_FullCycle.git",
+    "docsSubdir": "docs",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "luthfiarsyad-multi-purpose-boiler",
+    "name": "multi-purpose-boiler",
+    "fullName": "luthfiarsyad/multi-purpose-boiler",
+    "stars": 0,
+    "category": "Go",
+    "specUrl": "https://raw.githubusercontent.com/luthfiarsyad/multi-purpose-boiler/master/docs/openapi.yaml",
+    "specFilename": "openapi.yaml",
+    "docsRepo": "https://github.com/luthfiarsyad/multi-purpose-boiler.git",
+    "docsSubdir": ".",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "craneyboy222-feedback-friday-462575",
+    "name": "feedback-friday-462575",
+    "fullName": "Craneyboy222/feedback-friday-462575",
+    "stars": 0,
+    "category": "TypeScript",
+    "specUrl": "https://raw.githubusercontent.com/Craneyboy222/feedback-friday-462575/main/docs/openapi.yaml",
+    "specFilename": "openapi.yaml",
+    "docsRepo": "https://github.com/Craneyboy222/feedback-friday-462575.git",
+    "docsSubdir": ".",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "deepshareai-agent-gateway",
+    "name": "agent-gateway",
+    "fullName": "DeepShareAI/agent-gateway",
+    "stars": 0,
+    "category": "TypeScript",
+    "specUrl": "https://raw.githubusercontent.com/DeepShareAI/agent-gateway/main/docs/openapi.yaml",
+    "specFilename": "openapi.yaml",
+    "docsRepo": "https://github.com/DeepShareAI/agent-gateway.git",
+    "docsSubdir": "docs",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "paisalimmi-dotcom-ranrhar",
+    "name": "RanRHar",
+    "fullName": "paisalimmi-dotcom/RanRHar",
+    "stars": 0,
+    "category": "HTML",
+    "specUrl": "https://raw.githubusercontent.com/paisalimmi-dotcom/RanRHar/main/docs/openapi.yaml",
+    "specFilename": "openapi.yaml",
+    "docsRepo": "https://github.com/paisalimmi-dotcom/RanRHar.git",
+    "docsSubdir": "docs",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "chaoschain-chaoschain-x402",
+    "name": "chaoschain-x402",
+    "fullName": "ChaosChain/chaoschain-x402",
+    "stars": 17,
+    "category": "TypeScript",
+    "specUrl": "https://raw.githubusercontent.com/ChaosChain/chaoschain-x402/main/docs/openapi.yaml",
+    "specFilename": "openapi.yaml",
+    "docsRepo": "https://github.com/ChaosChain/chaoschain-x402.git",
+    "docsSubdir": "docs",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "jgeek00-crowdsec-monitor-api",
+    "name": "crowdsec-monitor-api",
+    "fullName": "JGeek00/crowdsec-monitor-api",
+    "stars": 30,
+    "category": "crowdsec",
+    "specUrl": "https://raw.githubusercontent.com/JGeek00/crowdsec-monitor-api/master/docs/openapi.yaml",
+    "specFilename": "openapi.yaml",
+    "docsRepo": "https://github.com/JGeek00/crowdsec-monitor-api.git",
+    "docsSubdir": "docs",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "queuem-queueme-base",
+    "name": "QueueMe_base",
+    "fullName": "QueueM/QueueMe_base",
+    "stars": 0,
+    "category": "Python",
+    "specUrl": "https://raw.githubusercontent.com/QueueM/QueueMe_base/main/static/swagger/openapi.json",
+    "specFilename": "openapi.json",
+    "docsRepo": "https://github.com/QueueM/QueueMe_base.git",
+    "docsSubdir": "docs",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "qnzvna-cempaka",
+    "name": "Cempaka",
+    "fullName": "Qnzvna/Cempaka",
+    "stars": 4,
+    "category": "cyclone",
+    "specUrl": "https://raw.githubusercontent.com/Qnzvna/Cempaka/master/docs/openapi.yaml",
+    "specFilename": "openapi.yaml",
+    "docsRepo": "https://github.com/Qnzvna/Cempaka.git",
+    "docsSubdir": ".",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "bibsysdev-authority-sru-proxy",
+    "name": "authority-sru-proxy",
+    "fullName": "BIBSYSDEV/authority-sru-proxy",
+    "stars": 0,
+    "category": "bibliotekstjenester",
+    "specUrl": "https://raw.githubusercontent.com/BIBSYSDEV/authority-sru-proxy/develop/docs/openapi.yaml",
+    "specFilename": "openapi.yaml",
+    "docsRepo": "https://github.com/BIBSYSDEV/authority-sru-proxy.git",
+    "docsSubdir": ".",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "mizphses-chuo-ids-iioseminar-data-gather",
+    "name": "chuo-ids-iioseminar-data-gather",
+    "fullName": "mizphses/chuo-ids-iioseminar-data-gather",
+    "stars": 1,
+    "category": "TypeScript",
+    "specUrl": "https://raw.githubusercontent.com/mizphses/chuo-ids-iioseminar-data-gather/main/docs/openapi.yaml",
+    "specFilename": "openapi.yaml",
+    "docsRepo": "https://github.com/mizphses/chuo-ids-iioseminar-data-gather.git",
+    "docsSubdir": ".",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "teurajarvi-listservice",
+    "name": "listservice",
+    "fullName": "teurajarvi/listservice",
+    "stars": 0,
+    "category": "HCL",
+    "specUrl": "https://raw.githubusercontent.com/teurajarvi/listservice/main/openapi.yaml",
+    "specFilename": "openapi.yaml",
+    "docsRepo": "https://github.com/teurajarvi/listservice.git",
+    "docsSubdir": ".",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "traves-theberge-orchestra",
+    "name": "Orchestra",
+    "fullName": "Traves-Theberge/Orchestra",
+    "stars": 25,
+    "category": "claude",
+    "specUrl": "https://raw.githubusercontent.com/Traves-Theberge/Orchestra/main/docs/openapi.yaml",
+    "specFilename": "openapi.yaml",
+    "docsRepo": "https://github.com/Traves-Theberge/Orchestra.git",
+    "docsSubdir": "docs",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "juanpicasti-go-todo-app",
+    "name": "go-todo-app",
+    "fullName": "JuanpiCasti/go-todo-app",
+    "stars": 17,
+    "category": "Go",
+    "specUrl": "https://raw.githubusercontent.com/JuanpiCasti/go-todo-app/main/docs/openapi.yaml",
+    "specFilename": "openapi.yaml",
+    "docsRepo": "https://github.com/JuanpiCasti/go-todo-app.git",
+    "docsSubdir": ".",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "fatecfranca-dsm-p5-g02-2025-1",
+    "name": "DSM-P5-G02-2025-1",
+    "fullName": "FatecFranca/DSM-P5-G02-2025-1",
+    "stars": 1,
+    "category": "C#",
+    "specUrl": "https://raw.githubusercontent.com/FatecFranca/DSM-P5-G02-2025-1/main/docs/openapi.yaml",
+    "specFilename": "openapi.yaml",
+    "docsRepo": "https://github.com/FatecFranca/DSM-P5-G02-2025-1.git",
+    "docsSubdir": ".",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "linkleong-zima-display",
+    "name": "zima-display",
+    "fullName": "LinkLeong/zima-display",
+    "stars": 5,
+    "category": "drm",
+    "specUrl": "https://raw.githubusercontent.com/LinkLeong/zima-display/main/docs/openapi.yaml",
+    "specFilename": "openapi.yaml",
+    "docsRepo": "https://github.com/LinkLeong/zima-display.git",
+    "docsSubdir": "docs",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "arsalanahmedk-saylient-ai",
+    "name": "saylient_ai",
+    "fullName": "arsalanahmedk/saylient_ai",
+    "stars": 0,
+    "category": "ai-assistant",
+    "specUrl": "https://raw.githubusercontent.com/arsalanahmedk/saylient_ai/main/docs/openapi.yaml",
+    "specFilename": "openapi.yaml",
+    "docsRepo": "https://github.com/arsalanahmedk/saylient_ai.git",
+    "docsSubdir": "docs",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "cnr-isti-vclab-visualmedia",
+    "name": "VisualMedia",
+    "fullName": "cnr-isti-vclab/VisualMedia",
+    "stars": 2,
+    "category": "PHP",
+    "specUrl": "https://raw.githubusercontent.com/cnr-isti-vclab/VisualMedia/main/docs/openapi.yaml",
+    "specFilename": "openapi.yaml",
+    "docsRepo": "https://github.com/cnr-isti-vclab/VisualMedia.git",
+    "docsSubdir": "docs",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "sriikaran-lifegraph-fresh",
+    "name": "LifeGraph-Fresh",
+    "fullName": "Sriikaran/LifeGraph-Fresh",
+    "stars": 0,
+    "category": "Python",
+    "specUrl": "https://raw.githubusercontent.com/Sriikaran/LifeGraph-Fresh/main/docs/openapi.yaml",
+    "specFilename": "openapi.yaml",
+    "docsRepo": "https://github.com/Sriikaran/LifeGraph-Fresh.git",
+    "docsSubdir": "docs",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "checkr-idempotent-requests",
+    "name": "idempotent-requests",
+    "fullName": "checkr/idempotent-requests",
+    "stars": 3,
+    "category": "Go",
+    "specUrl": "https://raw.githubusercontent.com/checkr/idempotent-requests/main/docs/openapi.yaml",
+    "specFilename": "openapi.yaml",
+    "docsRepo": "https://github.com/checkr/idempotent-requests.git",
+    "docsSubdir": "docs",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  },
+  {
+    "slug": "gym-mate-492-backend",
+    "name": "BACKEND",
+    "fullName": "GYM-MATE-492/BACKEND",
+    "stars": 0,
+    "category": "Go",
+    "specUrl": "https://raw.githubusercontent.com/GYM-MATE-492/BACKEND/main/docs/openapi.yaml",
+    "specFilename": "openapi.yaml",
+    "docsRepo": "https://github.com/GYM-MATE-492/BACKEND.git",
+    "docsSubdir": "docs",
+    "exclude": [
+      "**/changelog/**",
+      "**/blog/**",
+      "**/node_modules/**",
+      "**/test/**",
+      "**/tests/**"
+    ]
+  }
+]
