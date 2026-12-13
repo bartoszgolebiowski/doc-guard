@@ -111,6 +111,8 @@ export interface DocFileIndex {
   readonly relativePath: string;
   readonly absolutePath: string;
   readonly isLlmsTxt: boolean;
+  readonly isAgentContext: boolean;
+  readonly suppressedSymbols: number;
   readonly lines: readonly string[];
   readonly symbols: readonly DocSymbol[];
 }
@@ -121,6 +123,7 @@ export interface DocIndex {
   readonly filesSkippedOversized: number;
   readonly files: readonly DocFileIndex[];
   readonly totalSymbols: number;
+  readonly totalSuppressedSymbols: number;
 }
 
 export type MatchType =
@@ -136,6 +139,7 @@ export interface CandidatePair {
   readonly filePath: string;
   readonly absolutePath: string;
   readonly isLlmsTxt: boolean;
+  readonly isAgentContext?: boolean;
   readonly symbolStartLine: number;
   readonly symbolEndLine: number;
   readonly windowStartLine: number;

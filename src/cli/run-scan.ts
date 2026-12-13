@@ -151,6 +151,7 @@ export async function runCli(argv: readonly string[], deps?: RunCliDeps): Promis
           docIndex,
           candidatePairs,
           maxChecks: parsed.maxChecks,
+          maxTokens: parsed.maxTokens,
         },
         {
           format: parsed.format,
@@ -170,6 +171,7 @@ export async function runCli(argv: readonly string[], deps?: RunCliDeps): Promis
     });
     const verification = await verifier.verifyPairs(candidatePairs, {
       maxChecks: parsed.maxChecks,
+      maxTokens: parsed.maxTokens,
       concurrency: parsed.concurrency,
       mode,
       cachePath: parsed.cachePath,
@@ -185,6 +187,7 @@ export async function runCli(argv: readonly string[], deps?: RunCliDeps): Promis
         candidatePairs,
         verification,
         maxChecks: parsed.maxChecks,
+        maxTokens: parsed.maxTokens,
       },
       {
         format: parsed.format,

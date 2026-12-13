@@ -16,6 +16,7 @@ export interface ReportContext {
   readonly candidatePairs: readonly CandidatePair[];
   readonly verification?: VerificationSummary;
   readonly maxChecks?: number;
+  readonly maxTokens?: number;
 }
 
 const SEVERITY_RANK: Record<FindingSeverity, number> = {
@@ -66,6 +67,11 @@ function renderScanSummary(ctx: ReportContext): string[] {
     ...(ctx.docIndex.filesSkippedOversized > 0
       ? [`| Oversized Files Skipped (>5 MB) | ${ctx.docIndex.filesSkippedOversized} |`]
       : []),
+    ...(ctx.docIndex.totalSuppressedSymbols > 0
+      ? [
+          `| Inline Suppressed Hits (\`docguard-ignore\`) | ${ctx.docIndex.totalSuppressedSymbols} |`,
+        ]
+      : []),
     `| Contract Facts Extracted | ${ctx.extraction.facts.length} |`,
     `| Spec Warnings | ${ctx.extraction.warnings.length} |`,
     `| Candidate Pairs Found | ${ctx.candidatePairs.length} |`,
@@ -86,6 +92,11 @@ function renderScanSummary(ctx: ReportContext): string[] {
   } else if (v) {
     lines.push(`| Candidate Pairs Checked | ${v.checkedPairs} |`);
     lines.push(`| Candidate Pairs Capped | ${v.cappedPairs} |`);
+    if (v.budgetCappedPairs > 0) {
+      lines.push(
+        `| Token-Budget Capped (--max-tokens=${ctx.maxTokens ?? "?"}) | ${v.budgetCappedPairs} |`,
+      );
+    }
     lines.push(`| Verification Errors | ${v.erroredPairs} |`);
     lines.push(`| Filtered (< 0.85 Confidence) | ${v.filteredLowConfidence} |`);
     if (v.mode === "agentic") {
@@ -97,6 +108,15 @@ function renderScanSummary(ctx: ReportContext): string[] {
         lines.push(`| Snippet Self-Healing Retries | ${v.snippetRepairRetries} |`);
       }
     }
+    if (v.tokenUsage && v.tokenUsage.llmCalls > 0) {
+      const estTag = v.tokenUsage.estimated ? " (est.)" : "";
+      lines.push(
+        `| LLM Tokens Used | ${v.tokenUsage.totalTokens.toLocaleString("en-US")}${estTag} across ${v.tokenUsage.llmCalls} call(s) (in: ${v.tokenUsage.promptTokens.toLocaleString("en-US")}, out: ${v.tokenUsage.completionTokens.toLocaleString("en-US")}) |`,
+      );
+    }
+    if ((v.secretsRedacted ?? 0) > 0) {
+      lines.push(`| Secrets Redacted Pre-LLM | ${v.secretsRedacted} |`);
+    }
     lines.push(
       `| Confirmed Findings | **${v.confirmedFindings}** (HIGH: ${highCount}, MEDIUM: ${medCount}, LOW: ${lowCount}) |`,
     );
@@ -104,6 +124,12 @@ function renderScanSummary(ctx: ReportContext): string[] {
 
   lines.push("");
   return lines;
+}
+
+function formatDocBadge(isLlmsTxt: boolean, isAgentContext?: boolean): string {
+  if (isLlmsTxt) return " `[Agent-Readiness]`";
+  if (isAgentContext) return " `[Agent Context]`";
+  return "";
 }
 
 function renderDryRunPreview(pairs: readonly CandidatePair[]): string[] {
@@ -126,8 +152,7 @@ function renderDryRunPreview(pairs: readonly CandidatePair[]): string[] {
   }
 
   for (const [filePath, filePairs] of byFile.entries()) {
-    const isLlms = filePairs[0]?.isLlmsTxt ?? false;
-    const badge = isLlms ? " `[Agent-Readiness]`" : "";
+    const badge = formatDocBadge(filePairs[0]?.isLlmsTxt ?? false, filePairs[0]?.isAgentContext);
     lines.push(`### \`${filePath}\`${badge}`);
     lines.push("");
     lines.push("| Priority | Lines | Match Type | OpenAPI Target |");
@@ -217,8 +242,10 @@ function renderConfirmedFindings(findings: readonly VerifiedFinding[]): string[]
 
   let counter = 1;
   for (const [filePath, fileFindings] of orderedGroups) {
-    const isLlms = fileFindings[0]?.isLlmsTxt ?? false;
-    const badge = isLlms ? " `[Agent-Readiness]`" : "";
+    const badge = formatDocBadge(
+      fileFindings[0]?.isLlmsTxt ?? false,
+      fileFindings[0]?.isAgentContext,
+    );
     lines.push(`### \`${filePath}\`${badge}`);
     lines.push("");
     for (const finding of fileFindings) {

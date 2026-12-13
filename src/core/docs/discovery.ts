@@ -23,6 +23,7 @@ export interface DiscoveredDocFile {
   readonly absolutePath: string;
   readonly relativePath: string;
   readonly isLlmsTxt: boolean;
+  readonly isAgentContext: boolean;
 }
 
 export interface DiscoverDocsResult {
@@ -39,13 +40,55 @@ export function toPosixPath(p: string): string {
   return p.replace(/\\/g, "/");
 }
 
-function isSupportedDocFilename(filename: string): boolean {
-  const lower = filename.toLowerCase();
+const ALLOWED_DOT_DIRS = new Set([".cursor", ".github", ".agents"]);
+
+export function isAgentContextPath(relPosix: string): boolean {
+  const lower = relPosix.toLowerCase();
+  const base = path.posix.basename(lower);
+  if (
+    base === "claude.md" ||
+    base === "agents.md" ||
+    base === ".cursorrules" ||
+    base === "skill.md" ||
+    base.endsWith(".mdc")
+  ) {
+    return true;
+  }
   return (
-    lower.endsWith(".md") ||
-    lower.endsWith(".mdx") ||
-    lower === "llms.txt" ||
-    lower === "llms-full.txt"
+    lower === ".github/copilot-instructions.md" ||
+    lower.endsWith("/.github/copilot-instructions.md") ||
+    /(?:^|\/)\.github\/instructions\/[^/]+\.md$/.test(lower)
+  );
+}
+
+function shouldTraverseDir(entryName: string): boolean {
+  return !entryName.startsWith(".") || ALLOWED_DOT_DIRS.has(entryName.toLowerCase());
+}
+
+function isSupportedDocPath(filename: string, relPosix: string): boolean {
+  const lowerName = filename.toLowerCase();
+  const lowerRel = relPosix.toLowerCase();
+
+  // Inside allowlisted dot-directories, only include recognized agent-context files
+  if (lowerRel.startsWith(".github/") || lowerRel.includes("/.github/")) {
+    return isAgentContextPath(lowerRel);
+  }
+  if (lowerRel.startsWith(".cursor/") || lowerRel.includes("/.cursor/")) {
+    return (
+      /(?:^|\/)\.cursor\/rules\/.+\.(?:mdc|md)$/.test(lowerRel) || lowerName === ".cursorrules"
+    );
+  }
+  if (lowerRel.startsWith(".agents/") || lowerRel.includes("/.agents/")) {
+    return /(?:^|\/)\.agents\/skills\/.+\/skill\.md$/.test(lowerRel);
+  }
+
+  return (
+    lowerName.endsWith(".md") ||
+    lowerName.endsWith(".mdx") ||
+    lowerName.endsWith(".mdc") ||
+    lowerName === "llms.txt" ||
+    lowerName === "llms-full.txt" ||
+    lowerName === ".cursorrules"
   );
 }
 
@@ -89,6 +132,24 @@ export async function discoverDocFiles(
   const discovered: DiscoveredDocFile[] = [];
   let filesSkippedOversized = 0;
 
+  const maybeAddFile = (
+    fullPath: string,
+    entryName: string,
+    relPosix: string,
+    size: number,
+  ): void => {
+    if (size > maxFileBytes) {
+      filesSkippedOversized += 1;
+      return;
+    }
+    discovered.push({
+      absolutePath: fullPath,
+      relativePath: relPosix,
+      isLlmsTxt: isLlmsTxtFilename(entryName),
+      isAgentContext: isAgentContextPath(relPosix),
+    });
+  };
+
   const walk = async (currentDir: string): Promise<void> => {
     let canonicalDir: string;
     try {
@@ -114,7 +175,7 @@ export async function discoverDocFiles(
       const relPosix = toPosixPath(path.relative(resolvedRoot, fullPath));
 
       if (entry.isDirectory()) {
-        if (isExcluded(`${relPosix}/`) || isExcluded(relPosix)) {
+        if (!shouldTraverseDir(entry.name) || isExcluded(`${relPosix}/`) || isExcluded(relPosix)) {
           continue;
         }
         await walk(fullPath);
@@ -126,25 +187,25 @@ export async function discoverDocFiles(
           continue;
         }
         if (linkStat.isDirectory()) {
-          if (!isExcluded(`${relPosix}/`) && !isExcluded(relPosix)) {
+          if (
+            shouldTraverseDir(entry.name) &&
+            !isExcluded(`${relPosix}/`) &&
+            !isExcluded(relPosix)
+          ) {
             await walk(fullPath);
           }
           continue;
         }
-        if (!linkStat.isFile() || !isSupportedDocFilename(entry.name) || isExcluded(relPosix)) {
+        if (
+          !linkStat.isFile() ||
+          !isSupportedDocPath(entry.name, relPosix) ||
+          isExcluded(relPosix)
+        ) {
           continue;
         }
-        if (linkStat.size > maxFileBytes) {
-          filesSkippedOversized += 1;
-          continue;
-        }
-        discovered.push({
-          absolutePath: fullPath,
-          relativePath: relPosix,
-          isLlmsTxt: isLlmsTxtFilename(entry.name),
-        });
+        maybeAddFile(fullPath, entry.name, relPosix, linkStat.size);
       } else if (entry.isFile()) {
-        if (!isSupportedDocFilename(entry.name) || isExcluded(relPosix)) {
+        if (!isSupportedDocPath(entry.name, relPosix) || isExcluded(relPosix)) {
           continue;
         }
 
@@ -155,16 +216,7 @@ export async function discoverDocFiles(
           continue;
         }
 
-        if (fileStat.size > maxFileBytes) {
-          filesSkippedOversized += 1;
-          continue;
-        }
-
-        discovered.push({
-          absolutePath: fullPath,
-          relativePath: relPosix,
-          isLlmsTxt: isLlmsTxtFilename(entry.name),
-        });
+        maybeAddFile(fullPath, entry.name, relPosix, fileStat.size);
       }
     }
   };

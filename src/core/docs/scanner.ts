@@ -534,14 +534,130 @@ function scanProseLine(
   }
 }
 
+const HTML_IGNORE_START_RE = /<!--\s*docguard-ignore-start\b[^>]*-->/i;
+const HTML_IGNORE_END_RE = /<!--\s*docguard-ignore-end\b[^>]*-->/i;
+const HTML_IGNORE_NEXT_RE = /<!--\s*docguard-ignore-next-line\b[^>]*-->/i;
+const CODE_IGNORE_NEXT_RE = /(?:^|\s)(?:#|\/\/)\s*docguard-ignore-next-line\b/i;
+const CODE_IGNORE_INLINE_RE = /(?:^|\s)(?:#|\/\/)\s*docguard-ignore(?!-start|-end|-next-line)\b/i;
+const FENCE_OPEN_RE = /^\s*([`~]{3,})\s*([^\s`~]*)/;
+const FENCE_CLOSE_RE = /^\s*([`~]{3,})\s*$/;
+
+interface FenceInfo {
+  readonly char: "`" | "~";
+  readonly len: number;
+  readonly lang: string;
+}
+
+function parseFenceOpen(line: string): FenceInfo | undefined {
+  const match = FENCE_OPEN_RE.exec(line);
+  if (!match?.[1]) {
+    return undefined;
+  }
+  return {
+    char: match[1][0] as "`" | "~",
+    len: match[1].length,
+    lang: match[2] ?? "",
+  };
+}
+
+function isFenceClose(line: string, fence: Pick<FenceInfo, "char" | "len">): boolean {
+  const match = FENCE_CLOSE_RE.exec(line);
+  return Boolean(match?.[1] && match[1][0] === fence.char && match[1].length >= fence.len);
+}
+
+function findFenceEndIndex(lines: readonly string[], openIdx: number, fence: FenceInfo): number {
+  for (let j = openIdx + 1; j < lines.length; j += 1) {
+    if (isFenceClose(lines[j]!, fence)) {
+      return j;
+    }
+  }
+  return lines.length - 1;
+}
+
+function computeSuppressedLines(lines: readonly string[]): Set<number> {
+  const suppressed = new Set<number>();
+  let inIgnoreBlock = false;
+  let activeFence: FenceInfo | undefined;
+
+  for (let i = 0; i < lines.length; i += 1) {
+    const line = lines[i]!;
+    const lineNumber = i + 1;
+
+    if (activeFence) {
+      if (inIgnoreBlock) {
+        suppressed.add(lineNumber);
+      }
+      if (isFenceClose(line, activeFence)) {
+        activeFence = undefined;
+      } else if (CODE_IGNORE_NEXT_RE.test(line)) {
+        suppressed.add(lineNumber);
+        if (i + 1 < lines.length) {
+          suppressed.add(lineNumber + 1);
+        }
+      } else if (CODE_IGNORE_INLINE_RE.test(line)) {
+        suppressed.add(lineNumber);
+      }
+      continue;
+    }
+
+    if (HTML_IGNORE_START_RE.test(line)) {
+      inIgnoreBlock = true;
+      suppressed.add(lineNumber);
+      continue;
+    }
+    if (HTML_IGNORE_END_RE.test(line)) {
+      inIgnoreBlock = false;
+      suppressed.add(lineNumber);
+      continue;
+    }
+    if (inIgnoreBlock) {
+      suppressed.add(lineNumber);
+    }
+
+    if (HTML_IGNORE_NEXT_RE.test(line)) {
+      suppressed.add(lineNumber);
+      let targetIdx = i + 1;
+      while (targetIdx < lines.length && lines[targetIdx]!.trim() === "") {
+        targetIdx += 1;
+      }
+      if (targetIdx < lines.length) {
+        const nextFence = parseFenceOpen(lines[targetIdx]!);
+        const endIdx = nextFence ? findFenceEndIndex(lines, targetIdx, nextFence) : targetIdx;
+        for (let j = targetIdx; j <= endIdx; j += 1) {
+          suppressed.add(j + 1);
+        }
+      }
+      continue;
+    }
+
+    activeFence = parseFenceOpen(line);
+  }
+
+  return suppressed;
+}
+
+function isSymbolSuppressed(symbol: DocSymbol, suppressedLines: ReadonlySet<number>): boolean {
+  if (suppressedLines.size === 0) {
+    return false;
+  }
+  for (let ln = symbol.startLine; ln <= symbol.endLine; ln += 1) {
+    if (suppressedLines.has(ln)) {
+      return true;
+    }
+  }
+  return false;
+}
+
 export function scanDocContent(
   relativePath: string,
   absolutePath: string,
   content: string,
   isLlmsTxt: boolean,
+  isAgentContext = false,
 ): DocFileIndex {
   const lines = content.split(/\r?\n/);
-  const symbols: DocSymbol[] = [];
+  const suppressedLines = computeSuppressedLines(lines);
+  const rawSymbols: DocSymbol[] = [];
 
   let lineIdx = 0;
 
@@ -559,10 +675,7 @@ export function scanDocContent(
     }
   }
 
-  let inFence = false;
-  let fenceChar: "`" | "~" = "`";
-  let fenceLen = 3;
-  let fenceLang = "";
+  let activeFence: FenceInfo | undefined;
   let fenceBodyStartLine = 0;
   let fenceBodyLines: string[] = [];
 
@@ -570,46 +683,53 @@ export function scanDocContent(
     const line = lines[lineIdx]!;
     const lineNumber = lineIdx + 1;
 
-    if (!inFence) {
-      const openMatch = /^\s*([`~]{3,})\s*([^\s`~]*)/.exec(line);
-      if (openMatch && openMatch[1]) {
-        inFence = true;
-        fenceChar = openMatch[1][0] as "`" | "~";
-        fenceLen = openMatch[1].length;
-        fenceLang = openMatch[2] ?? "";
+    if (!activeFence) {
+      const opened = parseFenceOpen(line);
+      if (opened) {
+        activeFence = opened;
         fenceBodyStartLine = lineNumber + 1;
         fenceBodyLines = [];
       } else {
-        scanProseLine(relativePath, line, lineNumber, symbols);
+        scanProseLine(relativePath, line, lineNumber, rawSymbols);
       }
+    } else if (isFenceClose(line, activeFence)) {
+      scanFencedBlock(
+        relativePath,
+        activeFence.lang,
+        fenceBodyLines,
+        fenceBodyStartLine,
+        rawSymbols,
+      );
+      activeFence = undefined;
+      fenceBodyLines = [];
     } else {
-      const closeMatch = /^\s*([`~]{3,})\s*$/.exec(line);
-      if (
-        closeMatch &&
-        closeMatch[1] &&
-        closeMatch[1][0] === fenceChar &&
-        closeMatch[1].length >= fenceLen
-      ) {
-        scanFencedBlock(relativePath, fenceLang, fenceBodyLines, fenceBodyStartLine, symbols);
-        inFence = false;
-        fenceBodyLines = [];
-      } else {
-        fenceBodyLines.push(line);
-      }
+      fenceBodyLines.push(line);
     }
 
     lineIdx += 1;
   }
 
   // Flush unclosed fence if file ended inside a code block
-  if (inFence && fenceBodyLines.length > 0) {
-    scanFencedBlock(relativePath, fenceLang, fenceBodyLines, fenceBodyStartLine, symbols);
+  if (activeFence && fenceBodyLines.length > 0) {
+    scanFencedBlock(relativePath, activeFence.lang, fenceBodyLines, fenceBodyStartLine, rawSymbols);
+  }
+
+  const symbols: DocSymbol[] = [];
+  let suppressedSymbols = 0;
+  for (const sym of rawSymbols) {
+    if (isSymbolSuppressed(sym, suppressedLines)) {
+      suppressedSymbols += 1;
+    } else {
+      symbols.push(sym);
+    }
   }
 
   return {
     relativePath,
     absolutePath,
     isLlmsTxt,
+    isAgentContext,
+    suppressedSymbols,
     lines,
     symbols,
   };

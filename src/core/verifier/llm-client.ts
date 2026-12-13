@@ -1,4 +1,4 @@
-import type { LlmClient, VerificationPrompt } from "./types.js";
+import type { LlmCallResult, LlmClient, TokenUsage, VerificationPrompt } from "./types.js";
 
 export interface OpenAiCompatibleClientConfig {
   readonly apiKey: string;
@@ -34,9 +34,56 @@ interface ChatCompletionResponse {
       readonly content?: string | null;
     };
   }[];
+  readonly usage?: {
+    readonly prompt_tokens?: number;
+    readonly completion_tokens?: number;
+    readonly total_tokens?: number;
+  };
   readonly error?: {
     readonly message?: string;
   };
+}
+
+export function estimateTokenUsage(
+  prompt: VerificationPrompt,
+  responseContent: string,
+): TokenUsage {
+  const promptTokens = Math.ceil((prompt.systemPrompt.length + prompt.userPrompt.length) / 4);
+  const completionTokens = Math.ceil(responseContent.length / 4);
+  return {
+    promptTokens,
+    completionTokens,
+    totalTokens: promptTokens + completionTokens,
+    llmCalls: 1,
+    estimated: true,
+  };
+}
+
+function extractTokenUsage(
+  rawUsage: ChatCompletionResponse["usage"],
+  prompt: VerificationPrompt,
+  responseContent: string,
+): TokenUsage {
+  if (
+    rawUsage &&
+    typeof rawUsage.prompt_tokens === "number" &&
+    typeof rawUsage.completion_tokens === "number" &&
+    Number.isFinite(rawUsage.prompt_tokens) &&
+    Number.isFinite(rawUsage.completion_tokens)
+  ) {
+    const totalTokens =
+      typeof rawUsage.total_tokens === "number" && Number.isFinite(rawUsage.total_tokens)
+        ? rawUsage.total_tokens
+        : rawUsage.prompt_tokens + rawUsage.completion_tokens;
+    return {
+      promptTokens: rawUsage.prompt_tokens,
+      completionTokens: rawUsage.completion_tokens,
+      totalTokens,
+      llmCalls: 1,
+      estimated: false,
+    };
+  }
+  return estimateTokenUsage(prompt, responseContent);
 }
 
 export class OpenAiCompatibleLlmClient implements LlmClient {
@@ -69,6 +116,11 @@ export class OpenAiCompatibleLlmClient implements LlmClient {
   }
 
   async verify(prompt: VerificationPrompt): Promise<string> {
+    const result = await this.verifyWithUsage(prompt);
+    return result.content;
+  }
+
+  async verifyWithUsage(prompt: VerificationPrompt): Promise<LlmCallResult> {
     let lastError: Error | undefined;
 
     for (let attempt = 0; attempt <= this.maxRetries; attempt += 1) {
@@ -136,7 +188,10 @@ export class OpenAiCompatibleLlmClient implements LlmClient {
       if (typeof content !== "string" || !content.trim()) {
         throw new Error(`LLM returned empty content for model "${activeModel}".`);
       }
-      return content;
+      return {
+        content,
+        usage: extractTokenUsage(data.usage, prompt, content),
+      };
     }
 
     throw lastError ?? new Error(`LLM request failed for model "${this.model}".`);

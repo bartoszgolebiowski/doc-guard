@@ -1,6 +1,8 @@
 import type { CandidatePair } from "../types.js";
+import { estimateTokenUsage } from "./llm-client.js";
 import { validateMinimalDiff } from "./minimal-diff.js";
 import { buildVerificationPrompt, serializeCompactContractPayload } from "./prompt-builder.js";
+import { REDACTED_SECRET_MARKER, redactSecrets } from "./redact.js";
 import {
   CONTRADICTION_CATEGORIES,
   FINDING_SEVERITIES,
@@ -12,6 +14,7 @@ import {
   type LlmClient,
   type RawVerdict,
   type RejectedCandidateRecord,
+  type TokenUsage,
   type VerificationPrompt,
   type VerifiedFinding,
 } from "./types.js";
@@ -206,6 +209,8 @@ export interface AgentWorkflowOutcome {
   readonly rejected?: RejectedCandidateRecord;
   readonly schemaRepairRetries: number;
   readonly snippetRepairRetries: number;
+  readonly secretsRedacted: number;
+  readonly tokenUsage: TokenUsage;
   readonly trace: readonly AgentTraceStep[];
 }
 
@@ -218,8 +223,47 @@ export interface RunAgentWorkflowOptions {
   readonly enableSnippetRepair?: boolean;
 }
 
+export function createEmptyTokenUsage(): TokenUsage {
+  return {
+    promptTokens: 0,
+    completionTokens: 0,
+    totalTokens: 0,
+    llmCalls: 0,
+    estimated: false,
+  };
+}
+
+export function addTokenUsage(a: TokenUsage, b: TokenUsage): TokenUsage {
+  return {
+    promptTokens: a.promptTokens + b.promptTokens,
+    completionTokens: a.completionTokens + b.completionTokens,
+    totalTokens: a.totalTokens + b.totalTokens,
+    llmCalls: a.llmCalls + b.llmCalls,
+    estimated: a.estimated || b.estimated,
+  };
+}
+
+async function callLlmWithUsage(
+  llmClient: LlmClient,
+  prompt: VerificationPrompt,
+): Promise<{ content: string; usage: TokenUsage }> {
+  if (llmClient.verifyWithUsage) {
+    return llmClient.verifyWithUsage(prompt);
+  }
+  const content = await llmClient.verify(prompt);
+  return {
+    content,
+    usage: estimateTokenUsage(prompt, content),
+  };
+}
+
+function containsRedactedSecret(orig: string | null, repl: string | null): boolean {
+  return Boolean(orig?.includes(REDACTED_SECRET_MARKER) || repl?.includes(REDACTED_SECRET_MARKER));
+}
+
 /**
  * Multi-stage agentic verification pipeline for a single CandidatePair:
+ *   0. Deterministic Pre-LLM Secret Redaction (Zero-Retention egress guard)
  *   1. Detective Agent (+ Schema Repair Retry on invalid JSON/schema)
  *   2. Adversarial Critic / Validator Agent (disproves allowlist & historical-doc FPs)
  *   3. Deterministic Minimal Diff Check (+ Self-Healing Snippet Disambiguation Retry)
@@ -235,9 +279,15 @@ export async function runAgenticVerification(
   const enableSnippetRepair = options.enableSnippetRepair ?? true;
   let schemaRepairRetries = 0;
   let snippetRepairRetries = 0;
+  let tokenUsage = createEmptyTokenUsage();
+
+  // --- Stage 0: Deterministic Pre-LLM Secret Redaction ---
+  const redaction = redactSecrets(pair.excerpt);
+  const secretsRedacted = redaction.redactedCount;
+  const safePair: CandidatePair = secretsRedacted > 0 ? { ...pair, excerpt: redaction.text } : pair;
 
   // --- Stage 1: Detective Agent + Schema Repair Retry ---
-  const basePrompt = buildVerificationPrompt(pair);
+  const basePrompt = buildVerificationPrompt(safePair);
   let detective: RawVerdict | undefined;
   let lastRaw = "";
   let lastParseErr = "";
@@ -251,7 +301,9 @@ export async function runAgenticVerification(
       schemaRepairRetries += 1;
     }
 
-    lastRaw = await options.llmClient.verify(promptToSend);
+    const callRes = await callLlmWithUsage(options.llmClient, promptToSend);
+    lastRaw = callRes.content;
+    tokenUsage = addTokenUsage(tokenUsage, callRes.usage);
     const durationMs = Math.round(performance.now() - start);
 
     try {
@@ -284,6 +336,8 @@ export async function runAgenticVerification(
       status: "CLEAN",
       schemaRepairRetries,
       snippetRepairRetries,
+      secretsRedacted,
+      tokenUsage,
       trace,
     };
   }
@@ -300,8 +354,10 @@ export async function runAgenticVerification(
   // --- Stage 2: Adversarial Critic / Validator Agent ---
   if (enableCritic) {
     const criticStart = performance.now();
-    const criticPrompt = buildCriticPrompt(pair, detective);
-    const criticRaw = await options.llmClient.verify(criticPrompt);
+    const criticPrompt = buildCriticPrompt(safePair, detective);
+    const criticCall = await callLlmWithUsage(options.llmClient, criticPrompt);
+    const criticRaw = criticCall.content;
+    tokenUsage = addTokenUsage(tokenUsage, criticCall.usage);
     const criticDurationMs = Math.round(performance.now() - criticStart);
 
     try {
@@ -320,10 +376,10 @@ export async function runAgenticVerification(
         return {
           status: "REJECTED_BY_CRITIC",
           rejected: {
-            pairId: pair.id,
-            filePath: pair.filePath,
-            symbolStartLine: pair.symbolStartLine,
-            symbolEndLine: pair.symbolEndLine,
+            pairId: safePair.id,
+            filePath: safePair.filePath,
+            symbolStartLine: safePair.symbolStartLine,
+            symbolEndLine: safePair.symbolEndLine,
             reason: "CRITIC_REJECTED",
             category,
             confidence,
@@ -332,6 +388,8 @@ export async function runAgenticVerification(
           },
           schemaRepairRetries,
           snippetRepairRetries,
+          secretsRedacted,
+          tokenUsage,
           trace,
         };
       }
@@ -378,10 +436,10 @@ export async function runAgenticVerification(
     return {
       status: "FILTERED_LOW_CONFIDENCE",
       rejected: {
-        pairId: pair.id,
-        filePath: pair.filePath,
-        symbolStartLine: pair.symbolStartLine,
-        symbolEndLine: pair.symbolEndLine,
+        pairId: safePair.id,
+        filePath: safePair.filePath,
+        symbolStartLine: safePair.symbolStartLine,
+        symbolEndLine: safePair.symbolEndLine,
         reason: "LOW_CONFIDENCE",
         category,
         confidence,
@@ -390,6 +448,8 @@ export async function runAgenticVerification(
       },
       schemaRepairRetries,
       snippetRepairRetries,
+      secretsRedacted,
+      tokenUsage,
       trace,
     };
   }
@@ -400,8 +460,15 @@ export async function runAgenticVerification(
   });
 
   // --- Stage 4: Minimal Diff Safety Check + Self-Healing Snippet Retry ---
-  const fullFileContent = await options.getFileContent(pair);
-  let diffCheck = validateMinimalDiff(origSnippet, replSnippet, fullFileContent);
+  const snippetHasRedactedSecret = containsRedactedSecret(origSnippet, replSnippet);
+
+  const fullFileContent = snippetHasRedactedSecret ? "" : await options.getFileContent(safePair);
+  let diffCheck = snippetHasRedactedSecret
+    ? {
+        status: "FALLBACK_EXPLANATION_ONLY" as const,
+        fallbackReason: "Excerpt contained redacted secret; snippet diff omitted for safety.",
+      }
+    : validateMinimalDiff(origSnippet, replSnippet, fullFileContent);
 
   trace.push({
     stage: "MINIMAL_DIFF_CHECK",
@@ -411,6 +478,7 @@ export async function runAgenticVerification(
 
   if (
     enableSnippetRepair &&
+    !snippetHasRedactedSecret &&
     diffCheck.status === "FALLBACK_EXPLANATION_ONLY" &&
     origSnippet !== null &&
     replSnippet !== null
@@ -419,13 +487,15 @@ export async function runAgenticVerification(
     const repairStart = performance.now();
     try {
       const repairPrompt = buildSnippetRepairPrompt(
-        pair,
+        safePair,
         explanation,
         origSnippet,
         replSnippet,
         diffCheck.fallbackReason ?? "Snippet validation failed.",
       );
-      const repairRaw = await options.llmClient.verify(repairPrompt);
+      const repairCall = await callLlmWithUsage(options.llmClient, repairPrompt);
+      const repairRaw = repairCall.content;
+      tokenUsage = addTokenUsage(tokenUsage, repairCall.usage);
       const repairDurationMs = Math.round(performance.now() - repairStart);
       const parsedRepair = JSON.parse(stripJsonFence(repairRaw)) as Record<string, unknown>;
       const newOrig =
@@ -437,7 +507,12 @@ export async function runAgenticVerification(
           ? parsedRepair["replacement_snippet"]
           : null;
 
-      const rechecked = validateMinimalDiff(newOrig, newRepl, fullFileContent);
+      const rechecked = containsRedactedSecret(newOrig, newRepl)
+        ? {
+            status: "FALLBACK_EXPLANATION_ONLY" as const,
+            fallbackReason: "Repaired snippet contained redacted secret; diff omitted for safety.",
+          }
+        : validateMinimalDiff(newOrig, newRepl, fullFileContent);
       diffCheck = rechecked;
       trace.push({
         stage: "SNIPPET_REPAIR",
@@ -459,14 +534,15 @@ export async function runAgenticVerification(
   }
 
   const finding: VerifiedFinding = {
-    pairId: pair.id,
-    filePath: pair.filePath,
-    absolutePath: pair.absolutePath,
-    isLlmsTxt: pair.isLlmsTxt,
-    symbolStartLine: pair.symbolStartLine,
-    symbolEndLine: pair.symbolEndLine,
-    windowStartLine: pair.windowStartLine,
-    windowEndLine: pair.windowEndLine,
+    pairId: safePair.id,
+    filePath: safePair.filePath,
+    absolutePath: safePair.absolutePath,
+    isLlmsTxt: safePair.isLlmsTxt,
+    ...(safePair.isAgentContext ? { isAgentContext: true } : {}),
+    symbolStartLine: safePair.symbolStartLine,
+    symbolEndLine: safePair.symbolEndLine,
+    windowStartLine: safePair.windowStartLine,
+    windowEndLine: safePair.windowEndLine,
     category,
     severity,
     confidence,
@@ -480,7 +556,7 @@ export async function runAgenticVerification(
     ...(diffCheck.replacementSnippet !== undefined
       ? { replacementSnippet: diffCheck.replacementSnippet }
       : {}),
-    excerpt: pair.excerpt,
+    excerpt: safePair.excerpt,
     ...(criticNotes ? { criticNotes } : {}),
     agentTrace: trace,
   };
@@ -490,6 +566,8 @@ export async function runAgenticVerification(
     finding,
     schemaRepairRetries,
     snippetRepairRetries,
+    secretsRedacted,
+    tokenUsage,
     trace,
   };
 }

@@ -10,6 +10,7 @@ export {
   DEFAULT_DOC_EXCLUDES,
   MAX_DOC_FILE_BYTES,
   discoverDocFiles,
+  isAgentContextPath,
   toPosixPath,
   type DiscoveredDocFile,
   type DiscoverDocsOptions,
@@ -41,6 +42,7 @@ export {
   DEFAULT_OPENAI_BASE_URL,
   DEFAULT_OPENAI_MODEL,
   OpenAiCompatibleLlmClient,
+  estimateTokenUsage,
   type OpenAiCompatibleClientConfig,
 } from "./verifier/llm-client.js";
 export {
@@ -48,6 +50,11 @@ export {
   type MinimalDiffValidationResult,
 } from "./verifier/minimal-diff.js";
 export { buildVerificationPrompt } from "./verifier/prompt-builder.js";
+export {
+  REDACTED_SECRET_MARKER,
+  redactSecrets,
+  type RedactionResult,
+} from "./verifier/redact.js";
 export {
   CONTRADICTION_CATEGORIES,
   FINDING_SEVERITIES,
@@ -57,10 +64,12 @@ export {
   type CriticDecision,
   type CriticVerdict,
   type FindingSeverity,
+  type LlmCallResult,
   type LlmClient,
   type MinimalDiffStatus,
   type RawVerdict,
   type RejectedCandidateRecord,
+  type TokenUsage,
   type VerificationErrorRecord,
   type VerificationMode,
   type VerificationPrompt,

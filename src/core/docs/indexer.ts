@@ -16,12 +16,20 @@ export async function buildDocIndex(
 
   const fileIndexes: DocFileIndex[] = [];
   let totalSymbols = 0;
+  let totalSuppressedSymbols = 0;
 
   for (const file of discovered) {
     const content = await readFile(file.absolutePath, "utf8");
-    const fileIndex = scanDocContent(file.relativePath, file.absolutePath, content, file.isLlmsTxt);
+    const fileIndex = scanDocContent(
+      file.relativePath,
+      file.absolutePath,
+      content,
+      file.isLlmsTxt,
+      file.isAgentContext,
+    );
     fileIndexes.push(fileIndex);
     totalSymbols += fileIndex.symbols.length;
+    totalSuppressedSymbols += fileIndex.suppressedSymbols;
   }
 
   return {
@@ -30,5 +38,6 @@ export async function buildDocIndex(
     filesSkippedOversized,
     files: fileIndexes,
     totalSymbols,
+    totalSuppressedSymbols,
   };
 }

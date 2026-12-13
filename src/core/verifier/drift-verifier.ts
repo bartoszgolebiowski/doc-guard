@@ -2,7 +2,12 @@ import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { CandidatePair } from "../types.js";
-import { runAgenticVerification, type AgentWorkflowOutcome } from "./agent-workflow.js";
+import {
+  addTokenUsage,
+  createEmptyTokenUsage,
+  runAgenticVerification,
+  type AgentWorkflowOutcome,
+} from "./agent-workflow.js";
 import { serializeCompactContractPayload } from "./prompt-builder.js";
 import type {
   FindingSeverity,
@@ -137,6 +142,7 @@ export class DriftVerifier {
     pairs: readonly CandidatePair[],
     options?: {
       readonly maxChecks?: number;
+      readonly maxTokens?: number;
       readonly concurrency?: number;
       readonly mode?: VerificationMode;
       readonly cachePath?: string;
@@ -144,6 +150,7 @@ export class DriftVerifier {
   ): Promise<VerificationSummary> {
     const mode = options?.mode ?? this.defaultMode;
     const cachePath = options?.cachePath ?? this.defaultCachePath;
+    const maxTokens = options?.maxTokens;
     const totalCandidatePairs = pairs.length;
     const limit =
       options?.maxChecks !== undefined && options.maxChecks >= 0
@@ -159,10 +166,14 @@ export class DriftVerifier {
     const findings: VerifiedFinding[] = [];
     const rejectedCandidates: RejectedCandidateRecord[] = [];
     const errors: VerificationErrorRecord[] = [];
+    let checkedPairs = 0;
+    let budgetCappedPairs = 0;
     let filteredLowConfidence = 0;
     let rejectedByCritic = 0;
     let schemaRepairRetries = 0;
     let snippetRepairRetries = 0;
+    let secretsRedacted = 0;
+    let tokenUsage = createEmptyTokenUsage();
 
     const fileCache = new Map<string, Promise<string>>();
     const getFileContent = (pair: CandidatePair): Promise<string> => {
@@ -189,6 +200,14 @@ export class DriftVerifier {
         try {
           const cacheKey = cachePath ? computePairCacheKey(pair, mode) : "";
           const cachedOutcome = cacheKey ? checkpointCache[cacheKey] : undefined;
+
+          // Token circuit breaker: only blocks new uncached LLM dispatches (never cached replays)
+          if (!cachedOutcome && maxTokens !== undefined && tokenUsage.totalTokens >= maxTokens) {
+            budgetCappedPairs += 1;
+            continue;
+          }
+
+          checkedPairs += 1;
           const outcome =
             cachedOutcome ??
             (await runAgenticVerification(pair, {
@@ -207,6 +226,10 @@ export class DriftVerifier {
 
           schemaRepairRetries += outcome.schemaRepairRetries;
           snippetRepairRetries += outcome.snippetRepairRetries;
+          secretsRedacted += outcome.secretsRedacted ?? 0;
+          if (!cachedOutcome && outcome.tokenUsage) {
+            tokenUsage = addTokenUsage(tokenUsage, outcome.tokenUsage);
+          }
 
           if (outcome.status === "CONFIRMED" && outcome.finding) {
             findings.push(outcome.finding);
@@ -271,13 +294,16 @@ export class DriftVerifier {
     return {
       mode,
       totalCandidatePairs,
-      checkedPairs: pairsToCheck.length,
+      checkedPairs,
       cappedPairs,
+      budgetCappedPairs,
       erroredPairs: errors.length,
       filteredLowConfidence,
       rejectedByCritic,
       schemaRepairRetries,
       snippetRepairRetries,
+      secretsRedacted,
+      tokenUsage,
       confirmedFindings: findings.length,
       findings,
       rejectedCandidates,

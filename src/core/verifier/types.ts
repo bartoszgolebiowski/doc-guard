@@ -39,8 +39,22 @@ export interface VerificationPrompt {
   readonly userPrompt: string;
 }
 
+export interface TokenUsage {
+  readonly promptTokens: number;
+  readonly completionTokens: number;
+  readonly totalTokens: number;
+  readonly llmCalls: number;
+  readonly estimated: boolean;
+}
+
+export interface LlmCallResult {
+  readonly content: string;
+  readonly usage: TokenUsage;
+}
+
 export interface LlmClient {
   verify(prompt: VerificationPrompt): Promise<string>;
+  verifyWithUsage?(prompt: VerificationPrompt): Promise<LlmCallResult>;
 }
 
 export interface RawVerdict {
@@ -73,6 +87,7 @@ export interface VerifiedFinding {
   readonly filePath: string;
   readonly absolutePath: string;
   readonly isLlmsTxt: boolean;
+  readonly isAgentContext?: boolean;
   readonly symbolStartLine: number;
   readonly symbolEndLine: number;
   readonly windowStartLine: number;
@@ -115,11 +130,14 @@ export interface VerificationSummary {
   readonly totalCandidatePairs: number;
   readonly checkedPairs: number;
   readonly cappedPairs: number;
+  readonly budgetCappedPairs: number;
   readonly erroredPairs: number;
   readonly filteredLowConfidence: number;
   readonly rejectedByCritic: number;
   readonly schemaRepairRetries: number;
   readonly snippetRepairRetries: number;
+  readonly secretsRedacted: number;
+  readonly tokenUsage: TokenUsage;
   readonly confirmedFindings: number;
   readonly findings: readonly VerifiedFinding[];
   readonly rejectedCandidates: readonly RejectedCandidateRecord[];

@@ -8,6 +8,7 @@ export interface ScanCliArgs {
   readonly dryRun: boolean;
   readonly singlePass: boolean;
   readonly maxChecks?: number;
+  readonly maxTokens?: number;
   readonly concurrency?: number;
   readonly format: ReportFormat;
   readonly outputPath?: string;
@@ -44,6 +45,7 @@ Options:
   --dry-run                  Run deterministic extraction & discovery with 0 AI calls
   --single-pass              Disable multi-stage Detective -> Critic -> Repair workflow
   --max-checks <N>           Maximum number of candidate pairs to verify via LLM
+  --max-tokens <N>           Hard LLM token budget circuit breaker (stops new checks once reached)
   --concurrency <N>          Max concurrent LLM verifications (default: 5)
   --format <fmt>             Output format: markdown | html | agent-json (default: markdown)
   --output <file>            Write single report (in --format) to <file> instead of stdout
@@ -96,6 +98,7 @@ export function parseCliArgs(argv: readonly string[]): ParsedCliArgs {
   let dryRun = false;
   let singlePass = false;
   let maxChecks: number | undefined;
+  let maxTokens: number | undefined;
   let concurrency: number | undefined;
   let format: ReportFormat = "markdown";
   let outputPath: string | undefined;
@@ -138,6 +141,10 @@ export function parseCliArgs(argv: readonly string[]): ParsedCliArgs {
       maxChecks = parsePositiveOrZeroInt("--max-checks", readValue("--max-checks", true), 0);
     } else if (arg.startsWith("--max-checks=")) {
       maxChecks = parsePositiveOrZeroInt("--max-checks", arg.slice("--max-checks=".length), 0);
+    } else if (arg === "--max-tokens") {
+      maxTokens = parsePositiveOrZeroInt("--max-tokens", readValue("--max-tokens", true), 1);
+    } else if (arg.startsWith("--max-tokens=")) {
+      maxTokens = parsePositiveOrZeroInt("--max-tokens", arg.slice("--max-tokens=".length), 1);
     } else if (arg === "--concurrency") {
       concurrency = parsePositiveOrZeroInt("--concurrency", readValue("--concurrency", true), 1);
     } else if (arg.startsWith("--concurrency=")) {
@@ -191,6 +198,7 @@ export function parseCliArgs(argv: readonly string[]): ParsedCliArgs {
     singlePass,
     format,
     ...(maxChecks !== undefined ? { maxChecks } : {}),
+    ...(maxTokens !== undefined ? { maxTokens } : {}),
     ...(concurrency !== undefined ? { concurrency } : {}),
     ...(outputPath !== undefined ? { outputPath } : {}),
     ...(reportDir !== undefined ? { reportDir } : {}),

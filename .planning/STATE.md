@@ -23,7 +23,7 @@ See: .planning/PROJECT.md (updated 2026-12-12)
 Phase: 3 of 3 (Local CLI, Outreach Report & Trojan Horse Validation Gate)
 Plan: 1 of 1 CLI plans complete (6/6 total MVP 0 engineering plans complete)
 Status: Code complete — ready for human-in-the-loop Go/No-Go Trojan Horse outreach execution
-Last activity: 2026-12-12 — Completed Phase 1 (`01-01..03`), Phase 2 (`02-01..02` + 17-case golden suite), and Phase 3 CLI & Markdown Reporter (`03-01`); verified `typecheck`, 25/25 Vitest tests, `build`, and built CLI `--dry-run` smoke test.
+Last activity: 2026-12-13 — Completed inserted Phase 3.1 (`03.1-01`: inline `docguard-ignore` suppressions, Agent Context discovery, FinOps token telemetry + `--max-tokens` circuit breaker, and pre-LLM secret redaction) with 5-iteration pre-coding challenge and 3-iteration simplicity/maintainability code review; verified `npm run check` (43/43 Vitest tests, `typecheck`, `lint`, `build`).
 
 Progress: [██████████] 100% (Engineering complete; awaiting human outreach gate)
 

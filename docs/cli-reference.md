@@ -18,6 +18,7 @@ docguard scan --spec <path> --docs <path> [options]
 | `--dry-run` | No | `false` | Deterministic extraction + matching only (**0 AI calls**) |
 | `--single-pass` | No | `false` | Use single-pass LLM check instead of full `Detective → Critic → Repair` workflow |
 | `--max-checks <N>` | No | Unlimited | Cap total candidate pairs sent to the LLM (balanced across priorities) |
+| `--max-tokens <N>` | No | Unlimited | Hard LLM token budget circuit breaker (stops dispatching new uncached checks once reached) |
 | `--concurrency <N>` | No | `5` | Max concurrent LLM verification workers |
 | `--format <fmt>` | No | `markdown` | Single-report format: `markdown` \| `html` \| `agent-json` |
 | `--output <file>` | No | `stdout` | Write single report (in `--format`) to `<file>` |
@@ -43,6 +44,23 @@ docguard scan --spec <path> --docs <path> [options]
 | `0` | Clean — zero confirmed contradictions (`>= 0.85`), or `--dry-run` succeeded |
 | `2` | Drift found — one or more confirmed contradictions (`>= 0.85` confidence) |
 | `1` | Fatal error — invalid CLI flags, malformed/Swagger 2.0 spec, missing docs dir, or missing `DOCGUARD_API_KEY` |
+
+## Inline Suppressions (`docguard-ignore`)
+
+Silence intentional illustrative or legacy examples deterministically (0 LLM tokens spent):
+
+```markdown
+<!-- docguard-ignore-next-line intentional legacy example -->
+```bash
+curl -X GET https://api.example.com/v1/legacy-endpoint
+```
+
+<!-- docguard-ignore-start -->
+Legacy migration notes mentioning `DELETE /v1/old-route`.
+<!-- docguard-ignore-end -->
+```
+
+Inside fenced code blocks, `# docguard-ignore`, `// docguard-ignore`, `# docguard-ignore-next-line`, and `// docguard-ignore-next-line` are also supported.
 
 ## Batch Auditing Public Repositories
 

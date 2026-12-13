@@ -150,6 +150,7 @@ export function buildCandidatePairs(
         filePath: file.relativePath,
         absolutePath: file.absolutePath,
         isLlmsTxt: file.isLlmsTxt,
+        isAgentContext: file.isAgentContext,
         symbolStartLine,
         symbolEndLine,
         windowStartLine,

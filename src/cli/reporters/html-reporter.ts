@@ -80,7 +80,7 @@ function renderFindingCard(finding: VerifiedFinding, index: number, specPath: st
   const agentPromptAttr = escapeHtml(buildFindingAgentPrompt(finding, specPath));
 
   return `
-    <article class="finding-card sev-${sevLower}" data-severity="${finding.severity}" data-llms="${finding.isLlmsTxt ? "true" : "false"}" data-search="${escapeHtml(
+    <article class="finding-card sev-${sevLower}" data-severity="${finding.severity}" data-llms="${finding.isLlmsTxt || finding.isAgentContext ? "true" : "false"}" data-search="${escapeHtml(
       `${finding.filePath} ${finding.category} ${finding.contractCitation} ${finding.explanation}`.toLowerCase(),
     )}">
       <div class="card-top">
@@ -88,6 +88,7 @@ function renderFindingCard(finding: VerifiedFinding, index: number, specPath: st
           <span class="badge badge-${sevLower}">${finding.severity}</span>
           <span class="badge badge-cat">${escapeHtml(finding.category)}</span>
           ${llmsBadge}
+          ${finding.isAgentContext && !finding.isLlmsTxt ? '<span class="badge badge-agent">Agent Context</span>' : ""}
         </div>
         <div class="card-actions">
           <span class="confidence-pill">${Math.round(finding.confidence * 100)}% confidence</span>
@@ -134,7 +135,13 @@ export function renderHtmlReport(ctx: ReportContext): string {
                     "N/A";
                   return `<tr>
                     <td><span class="badge badge-cat">P${p.priority}</span></td>
-                    <td><code>${escapeHtml(p.filePath)}</code>${p.isLlmsTxt ? ' <span class="badge badge-agent">Agent-Readiness</span>' : ""}</td>
+                    <td><code>${escapeHtml(p.filePath)}</code>${
+                      p.isLlmsTxt
+                        ? ' <span class="badge badge-agent">Agent-Readiness</span>'
+                        : p.isAgentContext
+                          ? ' <span class="badge badge-agent">Agent Context</span>'
+                          : ""
+                    }</td>
                     <td>L${p.symbolStartLine}-L${p.symbolEndLine}</td>
                     <td><code>${escapeHtml(p.matchType)}</code></td>
                     <td><code>${escapeHtml(target)}</code></td>
@@ -395,7 +402,8 @@ export function renderHtmlReport(ctx: ReportContext): string {
       ${
         v
           ? `<div class="kpi"><div class="kpi-label">Critic Rejected FPs</div><div class="kpi-value kpi-accent">${v.rejectedByCritic}</div></div>
-             <div class="kpi"><div class="kpi-label">Self-Healed Diffs</div><div class="kpi-value kpi-accent">${v.snippetRepairRetries}</div></div>`
+             <div class="kpi"><div class="kpi-label">LLM Tokens Used</div><div class="kpi-value kpi-accent">${(v.tokenUsage?.totalTokens ?? 0).toLocaleString("en-US")}</div></div>
+             ${(v.secretsRedacted ?? 0) > 0 ? `<div class="kpi"><div class="kpi-label">Secrets Redacted</div><div class="kpi-value kpi-ok">${v.secretsRedacted}</div></div>` : ""}`
           : ""
       }
     </section>

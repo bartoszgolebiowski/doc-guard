@@ -2,7 +2,7 @@
 
 **Deterministic-plus-agentic OpenAPI documentation truth linter.**
 
-DocGuard catches **hard, high-confidence contradictions** between your **OpenAPI 3.0 / 3.1 specification** and your **developer documentation** (`.md`, `.mdx`, `llms.txt`, `llms-full.txt`) — even when your API code and documentation live in completely separate repositories, with **zero manual mapping files** (`no docs-map.yaml`) and **Zero Code Retention**.
+DocGuard catches **hard, high-confidence contradictions** between your **OpenAPI 3.0 / 3.1 specification** and your **developer documentation & coding-agent context files** (`.md`, `.mdx`, `llms.txt`, `llms-full.txt`, `CLAUDE.md`, `AGENTS.md`, `.cursorrules`, `.cursor/rules/*.mdc`, `.github/copilot-instructions.md`, `SKILL.md`) — even when your API code and documentation live in completely separate repositories, with **zero manual mapping files** (`no docs-map.yaml`), **pre-LLM secret redaction**, **FinOps token guardrails (`--max-tokens`)**, and **Zero Code Retention**.
 
 ---
 
