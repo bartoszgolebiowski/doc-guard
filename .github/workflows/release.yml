@@ -2,7 +2,8 @@ name: Release & Publish to npm
 
 on:
   push:
-    branches: [main, master]
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -12,15 +13,30 @@ jobs:
   release:
     name: Verify & Publish New Version
     runs-on: ubuntu-latest
+    environment: npm-release
     # Prevent infinite loop on automated release commits
     if: "!contains(github.event.head_commit.message, '[skip ci]') && !startsWith(github.event.head_commit.message, 'chore(release):')"
     steps:
+      - name: Check NPM_TOKEN availability
+        id: token_check
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          if [ -z "$NPM_TOKEN" ]; then
+            echo "::notice::NPM_TOKEN is not set in the 'npm-release' environment yet. Skipping version bump & publish until secret is added."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Checkout repository
+        if: steps.token_check.outputs.ready == 'true'
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
       - name: Setup Node.js 20 with npm registry
+        if: steps.token_check.outputs.ready == 'true'
         uses: actions/setup-node@v4
         with:
           node-version: "20"
@@ -28,9 +44,11 @@ jobs:
           cache: "npm"
 
       - name: Install dependencies
+        if: steps.token_check.outputs.ready == 'true'
         run: npm ci
 
       - name: Run full quality gate
+        if: steps.token_check.outputs.ready == 'true'
         run: |
           npm run format:check
           npm run lint
@@ -39,31 +57,30 @@ jobs:
           npm run build
 
       - name: Configure git identity for release bump
+        if: steps.token_check.outputs.ready == 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
       - name: Bump patch version & tag release
+        if: steps.token_check.outputs.ready == 'true'
         id: version
         run: |
           NEW_VERSION=$(npm version patch -m "chore(release): %s [skip ci]")
           echo "tag=${NEW_VERSION}" >> "$GITHUB_OUTPUT"
 
       - name: Publish package to npm
+        if: steps.token_check.outputs.ready == 'true'
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: |
-          if [ -z "$NODE_AUTH_TOKEN" ]; then
-            echo "::error::NPM_TOKEN secret is not configured. Add NPM_TOKEN in GitHub repo Settings -> Secrets -> Actions."
-            exit 1
-          fi
-          npm publish --access public
+        run: npm publish --access public
 
       - name: Push version commit & tag
+        if: steps.token_check.outputs.ready == 'true'
         run: git push origin HEAD --follow-tags
 
       - name: Create GitHub Release
+        if: steps.token_check.outputs.ready == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          gh release create "${{ steps.version.outputs.tag }}" --generate-notes
+        run: gh release create "${{ steps.version.outputs.tag }}" --generate-notes
