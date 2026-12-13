@@ -18,17 +18,17 @@ hero:
 
 features:
   - icon: 🎯
-    title: Zero-Config Cross-Repo Discovery
-    details: Point --spec at your OpenAPI 3.0/3.1 file and --docs at your separate Mintlify, Docusaurus, Fumadocs, or llms.txt repo. No docs-map.yaml required.
+    title: Zero-Config Cross-Repo & Diff Gating
+    details: Point --spec (and optional --base-spec) at your OpenAPI 3.0/3.1 file and --docs at your separate Mintlify, Docusaurus, or Fumadocs repo. 0 contract changes = 0 AI calls, with zero docs-map.yaml.
   - icon: 🛡️
-    title: Adversarial Critic & Minimal Diffs
-    details: Every AI finding passes an Adversarial Critic (blocking allowlist & migration-guide false positives), a >= 0.85 confidence gate, and exact-once snippet validation.
+    title: Adversarial Critic, Deep Agent & Minimal Diffs
+    details: Every finding passes an Adversarial Critic (or optional --deep tool-calling Goal/AC/DoD agent), a >= 0.85 confidence gate, and verbatim exact-once snippet validation.
   - icon: 🤖
-    title: Agent-Readiness for llms.txt
-    details: Audits llms.txt and llms-full.txt so Cursor, Claude Code, and Copilot stop generating broken API calls for your customers.
+    title: Coding-Agent Context & llms.txt Hygiene
+    details: Audits llms.txt, llms-full.txt, CLAUDE.md, AGENTS.md, .cursorrules, and SKILL.md so Cursor, Claude Code, and Copilot stop generating broken API calls.
   - icon: 🔒
-    title: Zero Code Retention & BYOK
-    details: Runs locally or ephemerally in your CI runner. Only isolated ±30-line excerpts go to your own OpenAI, OpenRouter, Ollama, or Bedrock proxy endpoint.
+    title: Zero Code Retention, Redaction & FinOps
+    details: Runs ephemerally in your CI runner with pre-LLM secret redaction, --max-tokens circuit breaker, SARIF 2.1.0, and BYOK OpenAI, OpenRouter, Ollama, or Bedrock endpoints.
 ---
 
 ## Catch Real Runtime Bugs Before Developers Copy-Paste Them

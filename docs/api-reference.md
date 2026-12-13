@@ -7,11 +7,15 @@ DocGuard's domain engine (`src/core/`) has **zero CLI I/O dependencies** and can
 ```ts
 import {
   extractContractFacts,
+  diffContractFacts,
+  filterCandidatePairsByDiff,
+  buildSpecProseCandidatePairs,
   buildDocIndex,
   buildCandidatePairs,
   DriftVerifier,
   OpenAiCompatibleLlmClient,
   validateMinimalDiff,
+  redactSecrets,
   SpecLoadError,
   type LlmClient,
   type CandidatePair,
@@ -83,17 +87,30 @@ Matches `DocSymbol` occurrences to `ContractFact` operations using pre-compiled 
 
 ### `DriftVerifier`
 - `new DriftVerifier(llmClient, options?)`
-  - `mode`: `"agentic"` | `"single-pass"`
+  - `mode`: `"agentic"` | `"deep"` | `"single-pass"`
   - `confidenceThreshold`: default `0.85`
+  - `deepMaxSteps`: max tool-calling steps in `"deep"` mode (default `5`)
+  - `deepContext`: `{ extraction, docIndex }` for `"deep"` mode read-only tools
   - `cachePath`: optional JSON checkpoint file for resume support
-- `verifyPairs(pairs, options?)`: returns `Promise<VerificationSummary>` containing `findings`, `rejectedCandidates`, `errors`, and pipeline metrics (`rejectedByCritic`, `schemaRepairRetries`, `snippetRepairRetries`).
+- `verifyPairs(pairs, options?)`: accepts `{ maxChecks?, maxTokens?, concurrency?, mode?, deepMaxSteps?, deepContext?, cachePath? }` and returns `Promise<VerificationSummary>` containing `findings`, `rejectedCandidates`, `errors`, `tokenUsage`, `secretsRedacted`, `budgetCappedPairs`, and pipeline metrics (`rejectedByCritic`, `schemaRepairRetries`, `snippetRepairRetries`, `deepToolCalls`).
+
+### `diffContractFacts(base, head)` & `filterCandidatePairsByDiff(pairs, diff)`
+Computes deterministic operation-level changes between two `ExtractionResult`s and filters `CandidatePair[]` to only operations affected by the diff (0 changed operations = 0 AI calls).
+
+### `buildSpecProseCandidatePairs(specPath, extraction)`
+Extracts OpenAPI internal `description` and `example` prose blocks to verify whether a spec's own prose contradicts its schema constraints.
+
+### `redactSecrets(text)`
+Deterministically redacts live-looking API keys, GitHub tokens, AWS keys, JWTs, and high-entropy Bearer tokens into `[REDACTED_BY_DOCGUARD]` while preserving standard documentation placeholders.
 
 ### Custom `LlmClient` Adapter
-Swap in any LLM SDK (e.g., Vercel AI SDK, AWS Bedrock, Anthropic, or a deterministic test mock) by implementing a single method:
+Swap in any LLM SDK (e.g., Vercel AI SDK, AWS Bedrock, Anthropic, or a deterministic test mock) by implementing `verify` (and optionally `verifyWithUsage` / `chatWithTools` for token telemetry and `"deep"` mode):
 
 ```ts
 export interface LlmClient {
   verify(prompt: { systemPrompt: string; userPrompt: string }): Promise<string>;
+  verifyWithUsage?(prompt: { systemPrompt: string; userPrompt: string }): Promise<LlmCallResult>;
+  chatWithTools?(messages: readonly ChatMessage[], tools: readonly ToolDefinition[], toolChoice?: unknown): Promise<LlmToolTurnResult>;
 }
 ```
 

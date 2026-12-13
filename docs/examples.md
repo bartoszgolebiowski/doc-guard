@@ -57,3 +57,17 @@ Because `curl --data-urlencode` without `-G` sends an HTTP `POST` request, devel
 - **File:** `llms-full.txt` (`[Agent-Readiness]`)
 - **OpenAPI Proof:** `resend/resend-openapi` (`resend.yaml`) lists `GET /oauth/grants` and `DELETE /oauth/grants/{oauth_grant_id}`, while `llms-full.txt` documents `POST /oauth/register`, `POST /oauth/revoke`, and `POST /oauth/token`.
 - **Guardrail Proof:** DocGuard's Adversarial Critic flagged the gap neutrally as a spec-vs-docs mismatch and set `omit_diff: true` so no unsafe replacement was ever proposed.
+
+---
+
+## 5. Atlassian Jira Cloud (`developer.atlassian.com`) — Wrong Webhook Method & v3/v2 Copy-Paste Drift
+
+- **OpenAPI Proof:** Jira Cloud v3 (`swagger-v3.v3.json`, 631 operations) defines `GET`/`POST`/`DELETE /rest/api/3/webhook` and `PUT /rest/api/3/webhook/refresh` — there is no `PUT /rest/api/3/webhook`.
+- **Confidence:** `98%` (`HIGH` / `WRONG_METHOD`)
+
+```diff
+- ### PUT /rest/api/3/webhook
++ ### PUT /rest/api/3/webhook/refresh
+```
+
+DocGuard also caught three internal version inconsistencies in the same official Jira Cloud Webhooks guide where the section heading advertised `/rest/api/3/webhook` while the prose immediately below pointed developers to `/rest/api/2/webhook` — while deterministically ignoring sibling Admin Webhooks paths (`/rest/webhooks/1.0/*`) at 0 AI calls.
