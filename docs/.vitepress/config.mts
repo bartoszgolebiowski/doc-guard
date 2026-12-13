@@ -1,10 +1,10 @@
 import { defineConfig } from "vitepress";
 
 export default defineConfig({
-  base: "/docguard-docs/",
+  base: "/doc-guard/",
   title: "DocGuard",
   description:
-    "Deterministic-plus-agentic OpenAPI documentation truth linter. Catch hard contradictions across .md, .mdx, and llms.txt with zero config.",
+    "Deterministic-plus-agentic OpenAPI documentation truth linter. Catch hard contradictions across .md, .mdx, llms.txt, and coding-agent context files with zero config.",
   srcExclude: ["prd/**"],
   cleanUrls: true,
   themeConfig: {
@@ -14,6 +14,7 @@ export default defineConfig({
     },
     nav: [
       { text: "Getting Started", link: "/getting-started" },
+      { text: "GitHub Action", link: "/github-action" },
       { text: "How It Works", link: "/how-it-works" },
       { text: "CLI Reference", link: "/cli-reference" },
       { text: "Core API", link: "/api-reference" },
@@ -25,6 +26,7 @@ export default defineConfig({
         items: [
           { text: "Overview", link: "/" },
           { text: "Getting Started", link: "/getting-started" },
+          { text: "GitHub Action (CI Gate)", link: "/github-action" },
           { text: "How It Works", link: "/how-it-works" },
           { text: "Real-World Bugs Caught", link: "/examples" },
         ],

@@ -4,7 +4,7 @@
   "description": "Deterministic-plus-agentic OpenAPI documentation truth linter CLI",
   "license": "MIT",
   "author": "Bartosz Golebiowski <bartosz.golebiowski24@gmail.com>",
-  "homepage": "https://bartoszgolebiowski.github.io/docguard-docs/",
+  "homepage": "https://bartoszgolebiowski.github.io/doc-guard/",
   "repository": {
     "type": "git",
     "url": "https://github.com/bartoszgolebiowski/doc-guard.git"
