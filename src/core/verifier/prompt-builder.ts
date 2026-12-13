@@ -51,6 +51,9 @@ function pruneSchemaDepth(schema: ContractSchemaNode | undefined, depth = 0): un
  * character budget so huge nested OpenAPI schemas never cause LLM timeouts or token bloat.
  */
 export function serializeCompactContractPayload(pair: CandidatePair): string {
+  const basePaths = pair.contractFact
+    ? [...new Set(pair.contractFact.servers.map((s) => s.basePath).filter(Boolean))]
+    : [];
   const payload = pair.contractFact
     ? {
         matchType: pair.matchType,
@@ -58,6 +61,7 @@ export function serializeCompactContractPayload(pair: CandidatePair): string {
           operationKey: pair.contractFact.operationKey,
           method: pair.contractFact.method,
           pathTemplate: pair.contractFact.pathTemplate,
+          ...(basePaths.length > 0 ? { serverBasePaths: basePaths } : {}),
           deprecated: pair.contractFact.deprecated,
           auth: pair.contractFact.auth,
           parameters: pair.contractFact.parameters.map((p) => ({
@@ -130,6 +134,12 @@ const SYSTEM_PROMPT = [
   "4. OpenAPI endpoints or fields simply unmentioned in a guide.",
   "5. Conceptual or introductory prose without concrete API contract claims.",
   "6. Third-party or external URLs outside the OpenAPI spec's API surface.",
+  "7. Valid serverBasePaths prefixes: OpenAPI serverBasePaths (e.g., '/v2') are prepended to pathTemplate at runtime, so '/v2/customers/{id}' is an EXACT MATCH for serverBasePaths: ['/v2'] + pathTemplate: '/customers/{id}' — NEVER flag a valid serverBasePaths prefix as REMOVED_OR_RENAMED_PATH.",
+  "8. Browser OAuth consent/authorize redirect URLs (e.g., '/oauth/authorize') and OpenAPI spec-serving URLs ('/openapi.json', '/openapi.yaml') — these are not JSON API operations expected in OpenAPI paths.",
+  "",
+  "SHELL / CURL EXECUTION CHECKS:",
+  "- Multi-line `curl` commands missing trailing `\\` line continuations before `-X POST`/`-H`/`-d` execute only the first line as `GET` in a shell (flag as WRONG_METHOD when the contract requires POST/PUT/PATCH).",
+  "- `curl` with `--data-urlencode` without `-G` sends POST instead of GET (flag as WRONG_METHOD when the contract only supports GET).",
   "",
   "CONTRADICTION CATEGORIES (use ONLY one of these when is_contradiction is true, else null):",
   CONTRADICTION_CATEGORIES.join(", "),

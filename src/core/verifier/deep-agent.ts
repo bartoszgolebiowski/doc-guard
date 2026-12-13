@@ -372,7 +372,15 @@ export async function runDeepInvestigation(
         });
       }
       const res = validateMinimalDiff(orig, repl, fullFileContent);
-      return JSON.stringify({ status: res.status, reason: res.fallbackReason ?? null });
+      return JSON.stringify({
+        status: res.status,
+        reason: res.fallbackReason ?? null,
+        ...(res.status !== "VALID"
+          ? {
+              hint: "Expand original_snippet and replacement_snippet to include 2-4 unique surrounding verbatim lines (such as the nearest heading/context line) and re-run test_minimal_diff until status is VALID.",
+            }
+          : {}),
+      });
     }
 
     return JSON.stringify({ error: `Unknown tool: ${name}` });
@@ -467,7 +475,7 @@ export async function runDeepInvestigation(
                     diffCheck.fallbackReason ??
                     "original_snippet did not pass exact-once VERF-04 check.",
                   action:
-                    "Expand original_snippet with 2-4 unique surrounding verbatim lines (test with test_minimal_diff) OR set omit_diff: true, then call submit_verdict again.",
+                    "First expand original_snippet with 2-4 unique surrounding verbatim lines from the file (use read_doc_lines and verify with test_minimal_diff until VALID). ONLY set omit_diff: true if no safe drop-in replacement exists.",
                 }),
               });
               continue;

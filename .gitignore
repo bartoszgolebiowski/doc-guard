@@ -4,6 +4,7 @@ coverage/
 .audit-cache/
 reports/
 eval-results/run-*.json
+eval-results/last-failures.md
 docs/.vitepress/cache/
 docs/.vitepress/dist/
 .env

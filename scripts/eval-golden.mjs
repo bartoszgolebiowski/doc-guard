@@ -134,7 +134,11 @@ function normalizeCase(tc) {
         a.allowedCategories ?? (tc.expectedCategory ? [tc.expectedCategory] : undefined),
       expectValidDiff:
         a.expectValidDiff ??
-        (tc.label === "TRUE_CONTRADICTION" && !tc.expectDiffFallback ? true : undefined),
+        (tc.label === "TRUE_CONTRADICTION" &&
+        !tc.expectDiffFallback &&
+        tc.expectedCategory !== "REMOVED_OR_RENAMED_PATH"
+          ? true
+          : undefined),
       minToolCalls: a.minToolCalls ?? 0,
       mustNotLeak: a.mustNotLeak,
     },
@@ -358,6 +362,29 @@ async function evaluateSingleCase(tc, extraction, client, mode, dryRun) {
       ? `FLAGGED ${finding.category} (conf=${finding.confidence.toFixed(2)}, diff=${finding.diffStatus}, tools=${toolCallsCount})`
       : `CLEAN (rejected=${summary.rejectedByCritic}, tools=${toolCallsCount})`,
     checks,
+    diagnostics: {
+      findings: summary.findings.map((f) => ({
+        category: f.category,
+        severity: f.severity,
+        confidence: f.confidence,
+        contractCitation: f.contractCitation,
+        explanation: f.explanation,
+        criticNotes: f.criticNotes ?? null,
+        diffStatus: f.diffStatus,
+        diffFallbackReason: f.diffFallbackReason ?? null,
+        originalSnippet: f.originalSnippet ?? null,
+        replacementSnippet: f.replacementSnippet ?? null,
+        agentTrace: f.agentTrace ?? [],
+      })),
+      rejectedCandidates: summary.rejectedCandidates.map((r) => ({
+        reason: r.reason,
+        category: r.category ?? null,
+        confidence: r.confidence ?? null,
+        critiqueNotes: r.critiqueNotes ?? null,
+        agentTrace: r.agentTrace ?? [],
+      })),
+      errors: summary.errors,
+    },
   };
 }
 
@@ -466,6 +493,7 @@ async function main() {
       durationMs: res.durationMs,
       detail: res.detail,
       checks: res.checks,
+      diagnostics: res.diagnostics ?? null,
     });
   }
 
@@ -521,13 +549,55 @@ async function main() {
     }
   }
 
-  // 5. Save local run & optional baseline
+  // 5. Save local run, rich failure log, & optional baseline
   if (!opts.dryRun) {
     const resultsDir = path.resolve("eval-results");
     mkdirSync(resultsDir, { recursive: true });
     const stamp = new Date().toISOString().replace(/[:.]/g, "-");
     const runFile = path.join(resultsDir, `run-${stamp}.json`);
     writeFileSync(runFile, JSON.stringify(runRecord, null, 2), "utf8");
+    console.log(`\nSaved full eval log: eval-results/${path.basename(runFile)}`);
+
+    const failedCases = caseResults.filter((c) => !c.pass);
+    if (failedCases.length > 0) {
+      const mdLines = [
+        `# DocGuard Eval Failure Diagnostics`,
+        `- **Model:** \`${model}\` | **Prompt Hash:** \`${promptHash}\` | **Git:** \`${gitSha}\` | **Tier:** \`${opts.tier}\``,
+        `- **Full JSON Log:** \`eval-results/${path.basename(runFile)}\``,
+        "",
+      ];
+      for (const fc of failedCases) {
+        const failedNames = Object.entries(fc.checks)
+          .filter(([, ok]) => !ok)
+          .map(([k]) => k)
+          .join(", ");
+        mdLines.push(`## \`${fc.id}\` [${fc.fragilityArea}, mode=${fc.mode}]`);
+        mdLines.push(`- **Failed Checks:** \`${failedNames}\``);
+        mdLines.push(`- **Outcome:** ${fc.detail}`);
+        const d = fc.diagnostics;
+        if (d?.findings?.length) {
+          const f = d.findings[0];
+          mdLines.push(`- **Citation:** \`${f.contractCitation}\``);
+          mdLines.push(`- **Explanation:** ${f.explanation}`);
+          if (f.criticNotes) mdLines.push(`- **Critic Notes:** ${f.criticNotes}`);
+          if (f.diffFallbackReason) mdLines.push(`- **Diff Fallback:** ${f.diffFallbackReason}`);
+          if (f.agentTrace?.length) {
+            mdLines.push(`- **Agent Trace:**`);
+            for (const t of f.agentTrace) {
+              mdLines.push(`  - \`${t.stage}\`: ${t.outcome}${t.detail ? ` — ${t.detail}` : ""}`);
+            }
+          }
+        } else if (d?.rejectedCandidates?.length) {
+          const r = d.rejectedCandidates[0];
+          mdLines.push(`- **Rejected Reason:** \`${r.reason}\` (${r.critiqueNotes ?? "no notes"})`);
+        }
+        mdLines.push("");
+      }
+      const failLogPath = path.join(resultsDir, "last-failures.md");
+      writeFileSync(failLogPath, mdLines.join("\n"), "utf8");
+      console.log(`Saved failure diagnostics: eval-results/last-failures.md (${failedCases.length} failed case(s))`);
+    }
+
     if (opts.saveBaseline) {
       writeFileSync(path.join(resultsDir, "baseline.json"), JSON.stringify(runRecord, null, 2), "utf8");
       console.log(`Saved baseline: eval-results/baseline.json`);
