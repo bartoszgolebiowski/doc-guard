@@ -63,7 +63,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-      - name: Resolve or bump version & tag release
+      - name: Resolve or bump version & snapshot docs
         id: version
         env:
           BUMP: ${{ inputs.bump }}
@@ -71,9 +71,20 @@ jobs:
           if [ "$BUMP" = "none" ]; then
             PKG_VER="$(node -p "require('./package.json').version")"
             TAG="v${PKG_VER}"
+            npm run docs:version -- "$TAG"
+            if ! git diff --quiet docs/; then
+              git add docs/
+              git commit -m "docs: snapshot ${TAG} [skip ci]"
+            fi
             git tag -f "$TAG"
           else
-            TAG="$(npm version "$BUMP" -m "chore(release): %s [skip ci]")"
+            npm version "$BUMP" --no-git-tag-version
+            PKG_VER="$(node -p "require('./package.json').version")"
+            TAG="v${PKG_VER}"
+            npm run docs:version -- "$TAG"
+            git add package.json package-lock.json docs/
+            git commit -m "chore(release): ${TAG} [skip ci]"
+            git tag -f "$TAG"
           fi
           MAJOR_TAG="$(echo "$TAG" | cut -d. -f1)"
           echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
