@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * DocGuard Boolean LLM Evaluation, Regression & CLI E2E Runner.
- * Zero external dependencies; optional Langfuse push when LANGFUSE_PUBLIC_KEY & LANGFUSE_SECRET_KEY are set.
+ * Zero external dependencies; local-first boolean PASS/FAIL gates with baseline regression diffing.
  *
  * Usage (after `npm run build`):
  *   npm run eval:dev                 # Fast smoke canary tier (~15s)
@@ -23,7 +23,6 @@ import {
   isAgentContextPath,
   scanDocContent,
 } from "../dist/core/index.js";
-import { pushEvalRunToLangfuse } from "./lib/langfuse-push.mjs";
 
 // Load local .env safely on any Node >= 20 without requiring Node 22.9+ --env-file-if-exists
 function loadDotEnvIfPresent() {
@@ -522,7 +521,7 @@ async function main() {
     }
   }
 
-  // 5. Save results & optional Langfuse push
+  // 5. Save local run & optional baseline
   if (!opts.dryRun) {
     const resultsDir = path.resolve("eval-results");
     mkdirSync(resultsDir, { recursive: true });
@@ -532,13 +531,6 @@ async function main() {
     if (opts.saveBaseline) {
       writeFileSync(path.join(resultsDir, "baseline.json"), JSON.stringify(runRecord, null, 2), "utf8");
       console.log(`Saved baseline: eval-results/baseline.json`);
-    }
-
-    const lf = await pushEvalRunToLangfuse(runRecord);
-    if (lf.pushed) {
-      console.log(`Langfuse: pushed ${lf.events} boolean trace/score events to ${lf.host}`);
-    } else if (process.env.LANGFUSE_PUBLIC_KEY) {
-      console.warn(`Langfuse warning: ${lf.reason}`);
     }
   }
 
