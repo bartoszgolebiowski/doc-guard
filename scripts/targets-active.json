@@ -1,0 +1,62 @@
+[
+  {
+    "slug": "typesense",
+    "name": "Typesense",
+    "category": "Search Engine",
+    "specUrl": "https://raw.githubusercontent.com/typesense/typesense-api-spec/master/openapi.yml",
+    "specFilename": "openapi.yml",
+    "docsRepo": "https://github.com/typesense/typesense-website.git",
+    "docsSubdir": "docs-site/content",
+    "exclude": ["**/changelog/**", "**/blog/**"]
+  },
+  {
+    "slug": "ory-kratos",
+    "name": "Ory Kratos",
+    "category": "Identity & Auth",
+    "specUrl": "https://raw.githubusercontent.com/ory/kratos/master/spec/api.json",
+    "specFilename": "openapi.json",
+    "docsRepo": "https://github.com/ory/docs.git",
+    "docsSubdir": "docs",
+    "exclude": ["**/changelog/**", "**/blog/**"]
+  },
+  {
+    "slug": "neon",
+    "name": "Neon",
+    "category": "Serverless Postgres",
+    "specUrl": "https://neon.tech/api_spec/release/v2.json",
+    "specFilename": "openapi.json",
+    "docsRepo": "https://github.com/neondatabase/website.git",
+    "docsSubdir": "content/docs",
+    "exclude": ["**/changelog/**", "**/blog/**"]
+  },
+  {
+    "slug": "supabase",
+    "name": "Supabase Management API",
+    "category": "Postgres BaaS",
+    "specUrl": "https://api.supabase.com/api/v1-json",
+    "specFilename": "openapi.json",
+    "docsRepo": "https://github.com/supabase/supabase.git",
+    "docsSubdir": "apps/docs/content/guides",
+    "exclude": ["**/changelog/**", "**/blog/**"]
+  },
+  {
+    "slug": "novu",
+    "name": "Novu",
+    "category": "Notification Infrastructure",
+    "specUrl": "https://api.novu.co/api-json",
+    "specFilename": "openapi.json",
+    "docsRepo": "https://github.com/novuhq/docs.git",
+    "docsSubdir": "content/docs",
+    "exclude": ["**/changelog/**", "**/api-reference/**"]
+  },
+  {
+    "slug": "cloudflare",
+    "name": "Cloudflare",
+    "category": "Edge & Cloud API",
+    "specUrl": "https://raw.githubusercontent.com/cloudflare/api-schemas/main/openapi.json",
+    "specFilename": "openapi.json",
+    "docsRepo": "https://github.com/cloudflare/cloudflare-docs.git",
+    "docsSubdir": "src/content/docs/fundamentals/api",
+    "exclude": ["**/changelog/**"]
+  }
+]

@@ -1,0 +1,47 @@
+{
+  "name": "docguard",
+  "version": "1.0.0",
+  "description": "Deterministic-plus-semantic OpenAPI documentation truth linter CLI",
+  "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "bin": {
+    "docguard": "./dist/cli/index.js"
+  },
+  "files": [
+    "dist",
+    "package.json"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/core/index.d.ts",
+      "default": "./dist/core/index.js"
+    },
+    "./cli": {
+      "types": "./dist/cli/run-scan.d.ts",
+      "default": "./dist/cli/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "docs:dev": "vitepress dev docs",
+    "docs:build": "vitepress build docs",
+    "docs:preview": "vitepress preview docs",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build"
+  },
+  "dependencies": {
+    "picomatch": "^4.0.2",
+    "yaml": "^2.7.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.10",
+    "@types/picomatch": "^4.0.0",
+    "typescript": "^5.8.2",
+    "vitepress": "^1.6.4",
+    "vitest": "^3.0.9"
+  }
+}

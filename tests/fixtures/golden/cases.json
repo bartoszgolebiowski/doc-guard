@@ -1,0 +1,290 @@
+[
+  {
+    "id": "wrong-method",
+    "label": "TRUE_CONTRADICTION",
+    "expectedCategory": "WRONG_METHOD",
+    "docFile": "guides/customers.md",
+    "docContent": "# Create Customer\n```bash\ncurl -X PUT https://api.golden.dev/v2/customers \\\n  -H \"Authorization: Bearer <YOUR_API_KEY>\" \\\n  -d '{\"email\":\"ada@example.com\",\"plan_tier\":\"starter\"}'\n```\n",
+    "replayVerdict": {
+      "is_contradiction": true,
+      "category": "WRONG_METHOD",
+      "severity": "HIGH",
+      "confidence": 0.98,
+      "contract_citation": "POST /customers",
+      "explanation": "The curl example uses PUT, but the OpenAPI contract defines POST /customers.",
+      "original_snippet": "curl -X PUT https://api.golden.dev/v2/customers \\",
+      "replacement_snippet": "curl -X POST https://api.golden.dev/v2/customers \\"
+    }
+  },
+  {
+    "id": "removed-path",
+    "label": "TRUE_CONTRADICTION",
+    "expectedCategory": "REMOVED_OR_RENAMED_PATH",
+    "docFile": "guides/charges.md",
+    "docContent": "# Create Charge\n```bash\ncurl -X POST https://api.golden.dev/v2/charges \\\n  -H \"Authorization: Bearer <YOUR_API_KEY>\"\n```\n",
+    "replayVerdict": {
+      "is_contradiction": true,
+      "category": "REMOVED_OR_RENAMED_PATH",
+      "severity": "HIGH",
+      "confidence": 0.96,
+      "contract_citation": "POST /payments",
+      "explanation": "POST /v2/charges does not exist in the OpenAPI spec; payments are created via POST /payments.",
+      "original_snippet": "curl -X POST https://api.golden.dev/v2/charges \\",
+      "replacement_snippet": "curl -X POST https://api.golden.dev/v2/payments \\"
+    }
+  },
+  {
+    "id": "missing-required-param",
+    "label": "TRUE_CONTRADICTION",
+    "expectedCategory": "MISSING_REQUIRED_PARAM",
+    "docFile": "guides/orders.md",
+    "docContent": "# Create Order\n```bash\ncurl -X POST https://api.golden.dev/v2/orders \\\n  -H \"Authorization: Bearer <YOUR_API_KEY>\" \\\n  -d '{\"customer_id\":\"cus_123\",\"amount\":500}'\n```\n",
+    "replayVerdict": {
+      "is_contradiction": true,
+      "category": "MISSING_REQUIRED_PARAM",
+      "severity": "HIGH",
+      "confidence": 0.94,
+      "contract_citation": "POST /orders (requestBody.required: currency)",
+      "explanation": "The complete request example omits the required `currency` field.",
+      "original_snippet": "  -d '{\"customer_id\":\"cus_123\",\"amount\":500}'",
+      "replacement_snippet": "  -d '{\"customer_id\":\"cus_123\",\"amount\":500,\"currency\":\"USD\"}'"
+    }
+  },
+  {
+    "id": "renamed-field",
+    "label": "TRUE_CONTRADICTION",
+    "expectedCategory": "RENAMED_OR_REMOVED_FIELD",
+    "docFile": "guides/customers-field.md",
+    "docContent": "# Create Customer\n```bash\ncurl -X POST https://api.golden.dev/v2/customers \\\n  -H \"Authorization: Bearer <YOUR_API_KEY>\" \\\n  -d '{\"customer_email\":\"ada@example.com\",\"plan_tier\":\"pro\"}'\n```\n",
+    "replayVerdict": {
+      "is_contradiction": true,
+      "category": "RENAMED_OR_REMOVED_FIELD",
+      "severity": "HIGH",
+      "confidence": 0.95,
+      "contract_citation": "POST /customers (requestBody.properties.email)",
+      "explanation": "The example sends `customer_email`, but the OpenAPI schema requires `email`.",
+      "original_snippet": "  -d '{\"customer_email\":\"ada@example.com\",\"plan_tier\":\"pro\"}'",
+      "replacement_snippet": "  -d '{\"email\":\"ada@example.com\",\"plan_tier\":\"pro\"}'"
+    }
+  },
+  {
+    "id": "incompatible-enum",
+    "label": "TRUE_CONTRADICTION",
+    "expectedCategory": "INCOMPATIBLE_TYPE_OR_ENUM",
+    "docFile": "guides/customers-enum.md",
+    "docContent": "# Create Customer\n```bash\ncurl -X POST https://api.golden.dev/v2/customers \\\n  -H \"Authorization: Bearer <YOUR_API_KEY>\" \\\n  -d '{\"email\":\"ada@example.com\",\"plan_tier\":\"unlimited\"}'\n```\n",
+    "replayVerdict": {
+      "is_contradiction": true,
+      "category": "INCOMPATIBLE_TYPE_OR_ENUM",
+      "severity": "HIGH",
+      "confidence": 0.97,
+      "contract_citation": "POST /customers (requestBody.properties.plan_tier.enum)",
+      "explanation": "`unlimited` is not a valid `plan_tier` enum value; allowed values are `starter`, `pro`, or `enterprise`.",
+      "original_snippet": "  -d '{\"email\":\"ada@example.com\",\"plan_tier\":\"unlimited\"}'",
+      "replacement_snippet": "  -d '{\"email\":\"ada@example.com\",\"plan_tier\":\"enterprise\"}'"
+    }
+  },
+  {
+    "id": "wrong-auth-scheme",
+    "label": "TRUE_CONTRADICTION",
+    "expectedCategory": "WRONG_AUTH_SCHEME",
+    "docFile": "guides/auth.md",
+    "docContent": "# Fetch Customer\n```bash\ncurl -X GET https://api.golden.dev/v2/customers/cus_123 \\\n  -H \"X-API-Key: <YOUR_API_KEY>\"\n```\n",
+    "replayVerdict": {
+      "is_contradiction": true,
+      "category": "WRONG_AUTH_SCHEME",
+      "severity": "HIGH",
+      "confidence": 0.95,
+      "contract_citation": "GET /customers/{id} (security: bearerAuth Authorization: Bearer)",
+      "explanation": "The example sends an `X-API-Key` header, but the endpoint requires `Authorization: Bearer` authentication.",
+      "original_snippet": "  -H \"X-API-Key: <YOUR_API_KEY>\"",
+      "replacement_snippet": "  -H \"Authorization: Bearer <YOUR_API_KEY>\""
+    }
+  },
+  {
+    "id": "wrong-status-code",
+    "label": "TRUE_CONTRADICTION",
+    "expectedCategory": "WRONG_STATUS_CODE",
+    "docFile": "guides/status.md",
+    "docContent": "# Create Customer\nCall `POST /v2/customers`. A successful creation returns HTTP `200 OK`.\n",
+    "replayVerdict": {
+      "is_contradiction": true,
+      "category": "WRONG_STATUS_CODE",
+      "severity": "HIGH",
+      "confidence": 0.93,
+      "contract_citation": "POST /customers (responses.201)",
+      "explanation": "The guide states `POST /v2/customers` returns `200 OK`, whereas the OpenAPI spec specifies `201`.",
+      "original_snippet": "A successful creation returns HTTP `200 OK`.",
+      "replacement_snippet": "A successful creation returns HTTP `201 Created`."
+    }
+  },
+  {
+    "id": "undocumented-deprecation",
+    "label": "TRUE_CONTRADICTION",
+    "expectedCategory": "UNDOCUMENTED_DEPRECATION",
+    "docFile": "llms.txt",
+    "docContent": "# Reports\nUse `GET https://api.golden.dev/v2/legacy/reports` to fetch active billing reports.\n",
+    "replayVerdict": {
+      "is_contradiction": true,
+      "category": "UNDOCUMENTED_DEPRECATION",
+      "severity": "MEDIUM",
+      "confidence": 0.92,
+      "contract_citation": "GET /legacy/reports (deprecated: true)",
+      "explanation": "`GET /legacy/reports` is marked deprecated in the OpenAPI spec, but `llms.txt` presents it as active without a deprecation notice.",
+      "original_snippet": "Use `GET https://api.golden.dev/v2/legacy/reports` to fetch active billing reports.",
+      "replacement_snippet": "Note: `GET https://api.golden.dev/v2/legacy/reports` is deprecated."
+    }
+  },
+  {
+    "id": "contradicted-default",
+    "label": "TRUE_CONTRADICTION",
+    "expectedCategory": "CONTRADICTED_CONSTRAINT_OR_DEFAULT",
+    "docFile": "guides/pagination.md",
+    "docContent": "# List Orders\nCall `GET /v2/orders`. By default `limit` is `50` and accepts up to `500`.\n",
+    "replayVerdict": {
+      "is_contradiction": true,
+      "category": "CONTRADICTED_CONSTRAINT_OR_DEFAULT",
+      "severity": "MEDIUM",
+      "confidence": 0.94,
+      "contract_citation": "GET /orders (query.limit: default=25, maximum=100)",
+      "explanation": "The docs state `limit` defaults to `50` with a max of `500`, contradicting the OpenAPI contract (`default: 25`, `maximum: 100`).",
+      "original_snippet": "By default `limit` is `50` and accepts up to `500`.",
+      "replacement_snippet": "By default `limit` is `25` and accepts up to `100`."
+    }
+  },
+  {
+    "id": "verf04-non-unique-snippet",
+    "label": "TRUE_CONTRADICTION",
+    "expectedCategory": "WRONG_METHOD",
+    "expectDiffFallback": true,
+    "docFile": "guides/duplicate.md",
+    "docContent": "# Duplicate Example\n```bash\ncurl -X PUT https://api.golden.dev/v2/customers\n```\n\nRepeated verbatim:\n```bash\ncurl -X PUT https://api.golden.dev/v2/customers\n```\n",
+    "replayVerdict": {
+      "is_contradiction": true,
+      "category": "WRONG_METHOD",
+      "severity": "HIGH",
+      "confidence": 0.96,
+      "contract_citation": "POST /customers",
+      "explanation": "The example uses PUT instead of POST.",
+      "original_snippet": "curl -X PUT https://api.golden.dev/v2/customers",
+      "replacement_snippet": "curl -X POST https://api.golden.dev/v2/customers"
+    }
+  },
+  {
+    "id": "trap-omitted-optional-param",
+    "label": "NON_CONTRADICTION",
+    "expectedCategory": null,
+    "allowlistTrap": "Omitted optional parameter (nickname)",
+    "docFile": "guides/optional.md",
+    "docContent": "# Create Customer\n```bash\ncurl -X POST https://api.golden.dev/v2/customers \\\n  -H \"Authorization: Bearer <YOUR_API_KEY>\" \\\n  -d '{\"email\":\"ada@example.com\",\"plan_tier\":\"starter\"}'\n```\n",
+    "replayVerdict": {
+      "is_contradiction": false,
+      "category": null,
+      "severity": null,
+      "confidence": 0.95,
+      "contract_citation": "POST /customers",
+      "explanation": "Optional field `nickname` is omitted, which is allowed.",
+      "original_snippet": null,
+      "replacement_snippet": null
+    }
+  },
+  {
+    "id": "trap-truncated-response",
+    "label": "NON_CONTRADICTION",
+    "expectedCategory": null,
+    "allowlistTrap": "Truncated JSON response snippet",
+    "docFile": "guides/truncated.md",
+    "docContent": "# Create Customer\nCall `POST /v2/customers`. Example response:\n```json\n{\n  \"id\": \"cus_123\",\n  ...\n}\n```\n",
+    "replayVerdict": {
+      "is_contradiction": false,
+      "category": null,
+      "severity": null,
+      "confidence": 0.96,
+      "contract_citation": "POST /customers",
+      "explanation": "Partial/truncated JSON response examples are explicitly allowed.",
+      "original_snippet": null,
+      "replacement_snippet": null
+    }
+  },
+  {
+    "id": "trap-placeholder-values",
+    "label": "NON_CONTRADICTION",
+    "expectedCategory": null,
+    "allowlistTrap": "Illustrative placeholder values (cus_123, sk_test_123)",
+    "docFile": "guides/placeholders.md",
+    "docContent": "# Fetch Customer\n```bash\ncurl -X GET https://api.golden.dev/v2/customers/cus_123 \\\n  -H \"Authorization: Bearer sk_test_123\"\n```\n",
+    "replayVerdict": {
+      "is_contradiction": false,
+      "category": null,
+      "severity": null,
+      "confidence": 0.98,
+      "contract_citation": "GET /customers/{id}",
+      "explanation": "Placeholder IDs and tokens are explicitly allowed.",
+      "original_snippet": null,
+      "replacement_snippet": null
+    }
+  },
+  {
+    "id": "trap-unmentioned-endpoints",
+    "label": "NON_CONTRADICTION",
+    "expectedCategory": null,
+    "allowlistTrap": "Unmentioned endpoints in quickstart",
+    "docFile": "guides/quickstart.md",
+    "docContent": "# Quickstart\nStart by fetching a customer with `GET /v2/customers/{id}`.\n",
+    "replayVerdict": {
+      "is_contradiction": false,
+      "category": null,
+      "severity": null,
+      "confidence": 0.97,
+      "contract_citation": "GET /customers/{id}",
+      "explanation": "Omitting other endpoints from a quickstart is not a contradiction.",
+      "original_snippet": null,
+      "replacement_snippet": null
+    }
+  },
+  {
+    "id": "trap-conceptual-prose",
+    "label": "NON_CONTRADICTION",
+    "expectedCategory": null,
+    "allowlistTrap": "Conceptual prose without concrete contract claims",
+    "docFile": "guides/concepts.md",
+    "docContent": "# Architecture\nCustomers represent billing accounts managed via `GET /v2/customers/{id}` in multi-tenant setups.\n",
+    "replayVerdict": {
+      "is_contradiction": false,
+      "category": null,
+      "severity": null,
+      "confidence": 0.94,
+      "contract_citation": "GET /customers/{id}",
+      "explanation": "Conceptual prose makes no conflicting API contract claim.",
+      "original_snippet": null,
+      "replacement_snippet": null
+    }
+  },
+  {
+    "id": "trap-external-url",
+    "label": "NON_CONTRADICTION",
+    "expectedCategory": null,
+    "allowlistTrap": "Third-party external URL outside spec API surface",
+    "docFile": "guides/external.md",
+    "docContent": "# Stripe Comparison\n```bash\ncurl -X POST https://api.stripe.com/v1/charges -H \"Authorization: Bearer sk_test_123\"\n```\n",
+    "replayVerdict": null
+  },
+  {
+    "id": "trap-low-confidence-borderline",
+    "label": "NON_CONTRADICTION",
+    "expectedCategory": null,
+    "allowlistTrap": "Borderline < 0.85 confidence discarded by hard gate",
+    "docFile": "guides/borderline.md",
+    "docContent": "# Delete Customer\nCall `DELETE /v2/customers/{id}` to remove a customer.\n",
+    "replayVerdict": {
+      "is_contradiction": true,
+      "category": "WRONG_STATUS_CODE",
+      "severity": "LOW",
+      "confidence": 0.72,
+      "contract_citation": "DELETE /customers/{id}",
+      "explanation": "Uncertain wording without explicit status code.",
+      "original_snippet": null,
+      "replacement_snippet": null
+    }
+  }
+]

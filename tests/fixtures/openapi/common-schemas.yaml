@@ -1,0 +1,24 @@
+components:
+  schemas:
+    Timestamps:
+      type: object
+      description: Prose that must be stripped by SPEC-02.
+      required:
+        - created_at
+      properties:
+        created_at:
+          type: string
+          format: date-time
+          description: ISO timestamp
+        updated_at:
+          type:
+            - string
+            - "null"
+          format: date-time
+    CategoryNode:
+      type: object
+      properties:
+        id:
+          type: string
+        parent:
+          $ref: "#/components/schemas/CategoryNode"

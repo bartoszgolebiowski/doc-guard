@@ -1,0 +1,60 @@
+# CLI Reference
+
+## Command Syntax
+
+```bash
+docguard scan --spec <path> --docs <path> [options]
+```
+
+*(When running from a local build: `node dist/cli/index.js scan ...`)*
+
+## Flags
+
+| Flag | Required | Default | Description |
+| --- | :---: | --- | --- |
+| `--spec <path>` | Yes | — | Path to OpenAPI `3.0.x` or `3.1.x` YAML/JSON file |
+| `--docs <path>` | Yes | — | Path to target documentation directory |
+| `--exclude <glob>` | No | Built-in defaults | Repeatable glob pattern to exclude (e.g. `--exclude "v1/**"`) |
+| `--dry-run` | No | `false` | Deterministic extraction + matching only (**0 AI calls**) |
+| `--single-pass` | No | `false` | Use single-pass LLM check instead of full `Detective → Critic → Repair` workflow |
+| `--max-checks <N>` | No | Unlimited | Cap total candidate pairs sent to the LLM (balanced across priorities) |
+| `--concurrency <N>` | No | `5` | Max concurrent LLM verification workers |
+| `--format <fmt>` | No | `markdown` | Single-report format: `markdown` \| `html` \| `agent-json` |
+| `--output <file>` | No | `stdout` | Write single report (in `--format`) to `<file>` |
+| `--report-dir <dir>` | No | — | Emit **all 3 reports** in `<dir>`: `report.md`, `report.html`, `report.agent.json` |
+| `--cache <file>` | No | — | Checkpoint/resume JSON file (skips already-verified pairs on retry/re-run) |
+| `-h`, `--help` | No | — | Show usage help |
+| `-v`, `--version` | No | — | Show CLI version |
+
+## Environment Variables
+
+| Variable | Required | Default | Description |
+| --- | :---: | --- | --- |
+| `DOCGUARD_API_KEY` | Live scans | — | Bearer API key for your OpenAI-compatible LLM provider |
+| `DOCGUARD_BASE_URL` | No | `https://api.openai.com/v1` | Base URL (or full `/chat/completions` endpoint) |
+| `DOCGUARD_MODEL` | No | `gpt-4o-mini` | Primary model identifier |
+| `DOCGUARD_FALLBACK_MODEL` | No | — | Optional faster fallback model used on final retry after timeouts/5xx |
+| `DOCGUARD_TIMEOUT_MS` | No | `60000` | Per-request timeout in milliseconds |
+
+## Exit Codes
+
+| Code | Meaning |
+| :---: | --- |
+| `0` | Clean — zero confirmed contradictions (`>= 0.85`), or `--dry-run` succeeded |
+| `2` | Drift found — one or more confirmed contradictions (`>= 0.85` confidence) |
+| `1` | Fatal error — invalid CLI flags, malformed/Swagger 2.0 spec, missing docs dir, or missing `DOCGUARD_API_KEY` |
+
+## Batch Auditing Public Repositories
+
+Use the included batch script to audit multiple repos from a JSON manifest (auto-enabling sparse shallow clones and `--cache` checkpoints):
+
+```bash
+# Dry-run all targets in scripts/targets.json (0 AI calls)
+node scripts/audit-targets.mjs
+
+# Live agentic audit on a single target (generates MD + HTML + Agent JSON)
+node --env-file=.env scripts/audit-targets.mjs --live --only novu --max-checks 10
+
+# Run against a custom manifest
+node --env-file=.env scripts/audit-targets.mjs --targets scripts/targets-20.json --dry-run
+```

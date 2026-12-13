@@ -1,0 +1,11 @@
+node_modules/
+dist/
+coverage/
+.audit-cache/
+reports/
+docs/.vitepress/cache/
+docs/.vitepress/dist/
+.env
+.env.*
+*.log
+.DS_Store

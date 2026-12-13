@@ -1,0 +1,41 @@
+[
+  {
+    "slug": "langfuse",
+    "name": "Langfuse",
+    "category": "LLM Observability & Engineering",
+    "specUrl": "https://raw.githubusercontent.com/langfuse/langfuse/main/web/public/generated/api/openapi.yml",
+    "specFilename": "openapi.yml",
+    "docsRepo": "https://github.com/langfuse/langfuse-docs.git",
+    "docsSubdir": "content",
+    "exclude": ["**/changelog/**", "**/blog/**"]
+  },
+  {
+    "slug": "qdrant",
+    "name": "Qdrant",
+    "category": "Vector Database API",
+    "specUrl": "https://raw.githubusercontent.com/qdrant/qdrant/master/docs/redoc/master/openapi.json",
+    "specFilename": "openapi.json",
+    "docsRepo": "https://github.com/qdrant/landing_page.git",
+    "docsSubdir": "qdrant-landing/content/documentation",
+    "exclude": ["**/changelog/**", "**/blog/**"]
+  },
+  {
+    "slug": "resend",
+    "name": "Resend",
+    "category": "Developer Email API (Agent-Readiness llms-full.txt)",
+    "specUrl": "https://raw.githubusercontent.com/resend/resend-openapi/main/resend.yaml",
+    "specFilename": "resend.yaml",
+    "llmsTxtUrl": "https://resend.com/docs/llms-full.txt",
+    "exclude": []
+  },
+  {
+    "slug": "meilisearch",
+    "name": "Meilisearch",
+    "category": "Search Engine API",
+    "specUrl": "https://github.com/meilisearch/meilisearch/releases/latest/download/meilisearch-openapi.json",
+    "specFilename": "openapi.json",
+    "docsRepo": "https://github.com/meilisearch/documentation.git",
+    "docsSubdir": ".",
+    "exclude": ["**/changelog/**", "**/assets/**"]
+  }
+]

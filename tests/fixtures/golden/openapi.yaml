@@ -1,0 +1,119 @@
+openapi: "3.1.0"
+info:
+  title: Golden API
+  version: "2.0.0"
+servers:
+  - url: https://api.golden.dev/v2
+security:
+  - bearerAuth: []
+paths:
+  /customers:
+    post:
+      operationId: createCustomer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - email
+                - plan_tier
+              properties:
+                email:
+                  type: string
+                  format: email
+                plan_tier:
+                  type: string
+                  enum: [starter, pro, enterprise]
+                nickname:
+                  type: string
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id, email, plan_tier]
+                properties:
+                  id:
+                    type: string
+                  email:
+                    type: string
+                  plan_tier:
+                    type: string
+                  created_at:
+                    type: string
+                    format: date-time
+  /customers/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+    get:
+      operationId: getCustomer
+      responses:
+        "200":
+          description: OK
+    delete:
+      operationId: deleteCustomer
+      responses:
+        "204":
+          description: Deleted
+  /orders:
+    post:
+      operationId: createOrder
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [customer_id, amount, currency]
+              properties:
+                customer_id:
+                  type: string
+                amount:
+                  type: integer
+                  minimum: 1
+                currency:
+                  type: string
+                  enum: [USD, EUR, GBP]
+      responses:
+        "201":
+          description: Created
+    get:
+      operationId: listOrders
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 25
+      responses:
+        "200":
+          description: OK
+  /payments:
+    post:
+      operationId: createPayment
+      responses:
+        "201":
+          description: Created
+  /legacy/reports:
+    get:
+      operationId: getLegacyReports
+      deprecated: true
+      responses:
+        "200":
+          description: OK
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer

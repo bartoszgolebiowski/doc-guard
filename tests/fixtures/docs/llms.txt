@@ -1,0 +1,14 @@
+# Acme Billing API — llms.txt
+
+## Create Customer
+Endpoint: POST https://api.acme.com/v2/customers
+
+```bash
+curl -X POST https://api.acme.com/v2/customers \
+  -H "Authorization: Bearer $ACME_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"email": "dev@example.com", "plan_tier": "enterprise"}'
+```
+
+## Legacy Invoices
+Endpoint: GET https://api.acme.com/v2/legacy/invoices

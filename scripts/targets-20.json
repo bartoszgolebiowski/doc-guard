@@ -1,0 +1,169 @@
+[
+  {
+    "slug": "langfuse",
+    "name": "Langfuse",
+    "category": "LLM Observability",
+    "specUrl": "https://raw.githubusercontent.com/langfuse/langfuse/main/web/public/generated/api/openapi.yml",
+    "specFilename": "openapi.yml",
+    "docsRepo": "https://github.com/langfuse/langfuse-docs.git",
+    "docsSubdir": "content",
+    "exclude": ["**/changelog/**", "**/blog/**"]
+  },
+  {
+    "slug": "qdrant",
+    "name": "Qdrant",
+    "category": "Vector Database",
+    "specUrl": "https://raw.githubusercontent.com/qdrant/qdrant/master/docs/redoc/master/openapi.json",
+    "specFilename": "openapi.json",
+    "docsRepo": "https://github.com/qdrant/landing_page.git",
+    "docsSubdir": "qdrant-landing/content/documentation",
+    "exclude": ["**/changelog/**", "**/blog/**"]
+  },
+  {
+    "slug": "resend",
+    "name": "Resend",
+    "category": "Email API",
+    "specUrl": "https://raw.githubusercontent.com/resend/resend-openapi/main/resend.yaml",
+    "specFilename": "resend.yaml",
+    "llmsTxtUrl": "https://resend.com/docs/llms-full.txt",
+    "exclude": []
+  },
+  {
+    "slug": "meilisearch",
+    "name": "Meilisearch",
+    "category": "Search Engine",
+    "specUrl": "https://github.com/meilisearch/meilisearch/releases/latest/download/meilisearch-openapi.json",
+    "specFilename": "openapi.json",
+    "docsRepo": "https://github.com/meilisearch/documentation.git",
+    "docsSubdir": ".",
+    "exclude": ["**/changelog/**", "**/assets/**"]
+  },
+  {
+    "slug": "typesense",
+    "name": "Typesense",
+    "category": "Search Engine",
+    "specUrl": "https://raw.githubusercontent.com/typesense/typesense-api-spec/master/openapi.yml",
+    "specFilename": "openapi.yml",
+    "docsRepo": "https://github.com/typesense/typesense-website.git",
+    "docsSubdir": "docs-site/content",
+    "exclude": ["**/changelog/**", "**/blog/**"]
+  },
+  {
+    "slug": "ory-kratos",
+    "name": "Ory Kratos",
+    "category": "Identity & Auth",
+    "specUrl": "https://raw.githubusercontent.com/ory/kratos/master/spec/api.json",
+    "specFilename": "openapi.json",
+    "docsRepo": "https://github.com/ory/docs.git",
+    "docsSubdir": "docs",
+    "exclude": ["**/changelog/**", "**/blog/**"]
+  },
+  {
+    "slug": "neon",
+    "name": "Neon",
+    "category": "Serverless Postgres",
+    "specUrl": "https://neon.tech/api_spec/release/v2.json",
+    "specFilename": "openapi.json",
+    "docsRepo": "https://github.com/neondatabase/website.git",
+    "docsSubdir": "content/docs",
+    "exclude": ["**/changelog/**", "**/blog/**"]
+  },
+  {
+    "slug": "supabase",
+    "name": "Supabase Management API",
+    "category": "Postgres BaaS",
+    "specUrl": "https://api.supabase.com/api/v1-json",
+    "specFilename": "openapi.json",
+    "docsRepo": "https://github.com/supabase/supabase.git",
+    "docsSubdir": "apps/docs/content/guides",
+    "exclude": ["**/changelog/**", "**/blog/**"]
+  },
+  {
+    "slug": "coolify",
+    "name": "Coolify",
+    "category": "Self-Hosting PaaS",
+    "specUrl": "https://raw.githubusercontent.com/coollabsio/coolify/v4.x/openapi.yaml",
+    "specFilename": "openapi.yaml",
+    "docsRepo": "https://github.com/coollabsio/coolify-docs.git",
+    "docsSubdir": "docs",
+    "exclude": ["**/changelog/**", "**/blog/**"]
+  },
+  {
+    "slug": "calcom",
+    "name": "Cal.com",
+    "category": "Scheduling API",
+    "specUrl": "https://raw.githubusercontent.com/calcom/cal.com/main/docs/api-reference/v2/openapi.json",
+    "specFilename": "openapi.json",
+    "docsRepo": "https://github.com/calcom/cal.com.git",
+    "docsSubdir": "docs",
+    "exclude": ["**/api-reference/**", "**/changelog/**"]
+  },
+  {
+    "slug": "n8n",
+    "name": "n8n",
+    "category": "Workflow Automation",
+    "specUrl": "https://raw.githubusercontent.com/n8n-io/n8n/master/packages/cli/src/public-api/v1/openapi.yml",
+    "specFilename": "openapi.yml",
+    "docsRepo": "https://github.com/n8n-io/n8n-docs.git",
+    "docsSubdir": "docs/api",
+    "exclude": ["**/changelog/**"]
+  },
+  {
+    "slug": "novu",
+    "name": "Novu",
+    "category": "Notification Infrastructure",
+    "specUrl": "https://api.novu.co/api-json",
+    "specFilename": "openapi.json",
+    "docsRepo": "https://github.com/novuhq/docs.git",
+    "docsSubdir": "content/docs",
+    "exclude": ["**/changelog/**", "**/api-reference/**"]
+  },
+  {
+    "slug": "sentry",
+    "name": "Sentry",
+    "category": "Error Monitoring",
+    "specUrl": "https://raw.githubusercontent.com/getsentry/sentry-api-schema/main/openapi-derefed.json",
+    "specFilename": "openapi.json",
+    "docsRepo": "https://github.com/getsentry/sentry-docs.git",
+    "docsSubdir": "docs/api",
+    "exclude": ["**/changelog/**"]
+  },
+  {
+    "slug": "grafana",
+    "name": "Grafana",
+    "category": "Observability",
+    "specUrl": "https://raw.githubusercontent.com/grafana/grafana/main/public/openapi3.json",
+    "specFilename": "openapi3.json",
+    "docsRepo": "https://github.com/grafana/grafana.git",
+    "docsSubdir": "docs/sources/developers/http_api",
+    "exclude": ["**/changelog/**"]
+  },
+  {
+    "slug": "vercel",
+    "name": "Vercel",
+    "category": "Cloud Platform",
+    "specUrl": "https://openapi.vercel.sh",
+    "specFilename": "openapi.json",
+    "llmsTxtUrl": "https://vercel.com/docs/llms.txt",
+    "exclude": []
+  },
+  {
+    "slug": "stripe",
+    "name": "Stripe",
+    "category": "Payments API",
+    "specUrl": "https://raw.githubusercontent.com/stripe/openapi/master/openapi/spec3.yaml",
+    "specFilename": "spec3.yaml",
+    "llmsTxtUrl": "https://docs.stripe.com/llms.txt",
+    "exclude": []
+  },
+  {
+    "slug": "cloudflare",
+    "name": "Cloudflare",
+    "category": "Edge & Cloud API",
+    "specUrl": "https://raw.githubusercontent.com/cloudflare/api-schemas/main/openapi.json",
+    "specFilename": "openapi.json",
+    "docsRepo": "https://github.com/cloudflare/cloudflare-docs.git",
+    "docsSubdir": "src/content/docs/fundamentals/api",
+    "exclude": ["**/changelog/**"]
+  }
+]
