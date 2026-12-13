@@ -55,7 +55,7 @@ jobs:
 
       - name: Upload eval results & diagnostics
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: docguard-eval-${{ inputs.tier }}
           path: eval-results/
