@@ -1,5 +1,6 @@
 import type {
   CandidatePair,
+  ContractDiffResult,
   DocIndex,
   ExtractionResult,
   FindingSeverity,
@@ -15,8 +16,11 @@ export interface ReportContext {
   readonly docIndex: DocIndex;
   readonly candidatePairs: readonly CandidatePair[];
   readonly verification?: VerificationSummary;
+  readonly contractDiff?: ContractDiffResult;
+  readonly giantPrSkipped?: boolean;
   readonly maxChecks?: number;
   readonly maxTokens?: number;
+  readonly maxChangedOps?: number;
 }
 
 const SEVERITY_RANK: Record<FindingSeverity, number> = {
@@ -25,7 +29,7 @@ const SEVERITY_RANK: Record<FindingSeverity, number> = {
   LOW: 2,
 };
 
-function computeSafeBacktickFence(content: string): string {
+export function computeSafeBacktickFence(content: string): string {
   const matches = content.match(/`+/g);
   const longest = matches ? Math.max(...matches.map((m) => m.length)) : 0;
   return "`".repeat(Math.max(3, longest + 1));

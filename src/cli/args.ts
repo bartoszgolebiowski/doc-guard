@@ -1,18 +1,21 @@
-export type ReportFormat = "markdown" | "html" | "agent-json";
+export type ReportFormat = "markdown" | "html" | "agent-json" | "pr-comment";
 
 export interface ScanCliArgs {
   readonly command: "scan";
   readonly specPath: string;
+  readonly baseSpecPath?: string;
   readonly docsPath: string;
   readonly exclude: readonly string[];
   readonly dryRun: boolean;
   readonly singlePass: boolean;
   readonly maxChecks?: number;
   readonly maxTokens?: number;
+  readonly maxChangedOps?: number;
   readonly concurrency?: number;
   readonly format: ReportFormat;
   readonly outputPath?: string;
   readonly reportDir?: string;
+  readonly summaryJsonPath?: string;
   readonly cachePath?: string;
 }
 
@@ -40,16 +43,19 @@ Usage:
 
 Options:
   --spec <path>              Path to OpenAPI 3.0 / 3.1 YAML or JSON specification (required)
+  --base-spec <path>         Optional base OpenAPI spec for incremental diff mode (0 changes = 0 AI calls)
   --docs <path>              Path to target documentation directory (required)
   --exclude <glob>           Glob pattern to exclude from doc scanning (repeatable)
   --dry-run                  Run deterministic extraction & discovery with 0 AI calls
   --single-pass              Disable multi-stage Detective -> Critic -> Repair workflow
   --max-checks <N>           Maximum number of candidate pairs to verify via LLM
   --max-tokens <N>           Hard LLM token budget circuit breaker (stops new checks once reached)
+  --max-changed-ops <N>      Giant-PR guardrail in diff mode (default: 25 changed operations)
   --concurrency <N>          Max concurrent LLM verifications (default: 5)
-  --format <fmt>             Output format: markdown | html | agent-json (default: markdown)
+  --format <fmt>             Output format: markdown | html | agent-json | pr-comment (default: markdown)
   --output <file>            Write single report (in --format) to <file> instead of stdout
   --report-dir <dir>         Generate ALL 3 reports in <dir>: report.md, report.html, report.agent.json
+  --summary-json <file>      Write zero-code ROI summary metadata JSON to <file>
   --cache <file>             Checkpoint/resume cache JSON (skips already-verified pairs on retry)
   -h, --help                 Show this help message
   -v, --version              Show version
@@ -65,7 +71,7 @@ Exit Codes:
   1  Fatal input, spec, or runtime error
 `;
 
-const VALID_FORMATS = new Set<ReportFormat>(["markdown", "html", "agent-json"]);
+const VALID_FORMATS = new Set<ReportFormat>(["markdown", "html", "agent-json", "pr-comment"]);
 
 function parsePositiveOrZeroInt(flag: string, raw: string, min = 0): number {
   const parsed = Number(raw);
@@ -93,16 +99,19 @@ export function parseCliArgs(argv: readonly string[]): ParsedCliArgs {
   }
 
   let specPath: string | undefined;
+  let baseSpecPath: string | undefined;
   let docsPath: string | undefined;
   const exclude: string[] = [];
   let dryRun = false;
   let singlePass = false;
   let maxChecks: number | undefined;
   let maxTokens: number | undefined;
+  let maxChangedOps: number | undefined;
   let concurrency: number | undefined;
   let format: ReportFormat = "markdown";
   let outputPath: string | undefined;
   let reportDir: string | undefined;
+  let summaryJsonPath: string | undefined;
   let cachePath: string | undefined;
 
   for (let i = 1; i < argv.length; i += 1) {
@@ -121,6 +130,10 @@ export function parseCliArgs(argv: readonly string[]): ParsedCliArgs {
       specPath = readValue("--spec");
     } else if (arg.startsWith("--spec=")) {
       specPath = arg.slice("--spec=".length);
+    } else if (arg === "--base-spec") {
+      baseSpecPath = readValue("--base-spec");
+    } else if (arg.startsWith("--base-spec=")) {
+      baseSpecPath = arg.slice("--base-spec=".length);
     } else if (arg === "--docs") {
       docsPath = readValue("--docs");
     } else if (arg.startsWith("--docs=")) {
@@ -145,6 +158,18 @@ export function parseCliArgs(argv: readonly string[]): ParsedCliArgs {
       maxTokens = parsePositiveOrZeroInt("--max-tokens", readValue("--max-tokens", true), 1);
     } else if (arg.startsWith("--max-tokens=")) {
       maxTokens = parsePositiveOrZeroInt("--max-tokens", arg.slice("--max-tokens=".length), 1);
+    } else if (arg === "--max-changed-ops") {
+      maxChangedOps = parsePositiveOrZeroInt(
+        "--max-changed-ops",
+        readValue("--max-changed-ops", true),
+        1,
+      );
+    } else if (arg.startsWith("--max-changed-ops=")) {
+      maxChangedOps = parsePositiveOrZeroInt(
+        "--max-changed-ops",
+        arg.slice("--max-changed-ops=".length),
+        1,
+      );
     } else if (arg === "--concurrency") {
       concurrency = parsePositiveOrZeroInt("--concurrency", readValue("--concurrency", true), 1);
     } else if (arg.startsWith("--concurrency=")) {
@@ -173,6 +198,10 @@ export function parseCliArgs(argv: readonly string[]): ParsedCliArgs {
       reportDir = readValue("--report-dir");
     } else if (arg.startsWith("--report-dir=")) {
       reportDir = arg.slice("--report-dir=".length);
+    } else if (arg === "--summary-json") {
+      summaryJsonPath = readValue("--summary-json");
+    } else if (arg.startsWith("--summary-json=")) {
+      summaryJsonPath = arg.slice("--summary-json=".length);
     } else if (arg === "--cache") {
       cachePath = readValue("--cache");
     } else if (arg.startsWith("--cache=")) {
@@ -192,6 +221,7 @@ export function parseCliArgs(argv: readonly string[]): ParsedCliArgs {
   return {
     command: "scan",
     specPath,
+    ...(baseSpecPath !== undefined ? { baseSpecPath } : {}),
     docsPath,
     exclude,
     dryRun,
@@ -199,9 +229,11 @@ export function parseCliArgs(argv: readonly string[]): ParsedCliArgs {
     format,
     ...(maxChecks !== undefined ? { maxChecks } : {}),
     ...(maxTokens !== undefined ? { maxTokens } : {}),
+    ...(maxChangedOps !== undefined ? { maxChangedOps } : {}),
     ...(concurrency !== undefined ? { concurrency } : {}),
     ...(outputPath !== undefined ? { outputPath } : {}),
     ...(reportDir !== undefined ? { reportDir } : {}),
+    ...(summaryJsonPath !== undefined ? { summaryJsonPath } : {}),
     ...(cachePath !== undefined ? { cachePath } : {}),
   };
 }

@@ -1,3 +1,11 @@
+export {
+  diffContractFacts,
+  filterCandidatePairsByDiff,
+  type ContractChange,
+  type ContractChangeImpact,
+  type ContractChangeKind,
+  type ContractDiffResult,
+} from "./contracts/diff.js";
 export { SpecLoadError, type SpecLoadErrorCode } from "./contracts/errors.js";
 export { extractContractFacts } from "./contracts/extractor.js";
 export { loadOpenApiSpec, type LoadedOpenApiSpec } from "./contracts/loader.js";
