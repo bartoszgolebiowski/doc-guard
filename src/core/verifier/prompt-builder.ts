@@ -147,7 +147,7 @@ const SYSTEM_PROMPT = [
   "IMPORTANT FOR UNMATCHED_SPEC_ORIGIN_PATH & REPLACEMENTS:",
   "- When matchType is UNMATCHED_SPEC_ORIGIN_PATH, the documented endpoint is absent from the OpenAPI spec (which may mean either the endpoint was removed/renamed OR the OpenAPI spec is incomplete).",
   "- State this neutrally ('documented endpoint is absent from the OpenAPI spec') and set original_snippet and replacement_snippet to null UNLESS there is an unambiguous renamed equivalent in relatedContractFacts. NEVER replace an endpoint with an unrelated operation (e.g., never replace /oauth/token with GET /oauth/grants).",
-  "- NEVER suggest a replacement endpoint that has `deprecated: true` in the OpenAPI contract.",
+  "- NEVER suggest migrating or replacing a URL with a different endpoint that has `deprecated: true` in the OpenAPI contract (for UNDOCUMENTED_DEPRECATION on an already-documented endpoint, adding a deprecation warning notice is valid).",
   "- NEVER suggest a replacement URL across different API namespaces (e.g., `/rest/webhooks/1.0/*` -> `/rest/api/3/*`) — different namespaces often have incompatible auth models and schemas.",
   "",
   "SEVERITY MAPPING:",
