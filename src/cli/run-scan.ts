@@ -325,10 +325,12 @@ async function runSingleScan(
         : {}),
     });
 
-  // 6. Semantic verification path (agentic multi-stage workflow by default)
-  const mode = parsed.singlePass ? "single-pass" : "agentic";
+  // 6. Semantic verification path (agentic multi-stage or --deep tool-calling agent)
+  const mode = parsed.singlePass ? "single-pass" : parsed.deep ? "deep" : "agentic";
   const verifier = new DriftVerifier(llmClient, {
     mode,
+    deepMaxSteps: parsed.maxSteps,
+    deepContext: { extraction, docIndex },
     cachePath: parsed.cachePath,
   });
   const verification = await verifier.verifyPairs(candidatePairs, {
@@ -336,6 +338,8 @@ async function runSingleScan(
     maxTokens: parsed.maxTokens,
     concurrency: parsed.concurrency,
     mode,
+    deepMaxSteps: parsed.maxSteps,
+    deepContext: { extraction, docIndex },
     cachePath: parsed.cachePath,
   });
 

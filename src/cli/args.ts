@@ -10,6 +10,8 @@ export interface ScanCliArgs {
   readonly exclude: readonly string[];
   readonly dryRun: boolean;
   readonly singlePass: boolean;
+  readonly deep: boolean;
+  readonly maxSteps?: number;
   readonly maxChecks?: number;
   readonly maxTokens?: number;
   readonly maxChangedOps?: number;
@@ -52,6 +54,8 @@ Options:
   --exclude <glob>           Glob pattern to exclude from doc scanning (repeatable)
   --dry-run                  Run deterministic extraction & discovery with 0 AI calls
   --single-pass              Disable multi-stage Detective -> Critic -> Repair workflow
+  --deep                     Enable tool-calling Deep Investigation Agent (Goal/AC/DoD loop) on flagged pairs
+  --max-steps <N>            Max tool-calling steps per pair in --deep mode (default: 5)
   --max-checks <N>           Maximum number of candidate pairs to verify via LLM
   --max-tokens <N>           Hard LLM token budget circuit breaker (stops new checks once reached)
   --max-changed-ops <N>      Giant-PR guardrail in diff mode (default: 25 changed operations)
@@ -116,6 +120,8 @@ export function parseCliArgs(argv: readonly string[]): ParsedCliArgs {
   const exclude: string[] = [];
   let dryRun = false;
   let singlePass = false;
+  let deep = false;
+  let maxSteps: number | undefined;
   let maxChecks: number | undefined;
   let maxTokens: number | undefined;
   let maxChangedOps: number | undefined;
@@ -168,6 +174,12 @@ export function parseCliArgs(argv: readonly string[]): ParsedCliArgs {
       checkSpecProse = true;
     } else if (arg === "--single-pass") {
       singlePass = true;
+    } else if (arg === "--deep") {
+      deep = true;
+    } else if (arg === "--max-steps") {
+      maxSteps = parsePositiveOrZeroInt("--max-steps", readValue("--max-steps", true), 1);
+    } else if (arg.startsWith("--max-steps=")) {
+      maxSteps = parsePositiveOrZeroInt("--max-steps", arg.slice("--max-steps=".length), 1);
     } else if (arg === "--max-checks") {
       maxChecks = parsePositiveOrZeroInt("--max-checks", readValue("--max-checks", true), 0);
     } else if (arg.startsWith("--max-checks=")) {
@@ -250,7 +262,9 @@ export function parseCliArgs(argv: readonly string[]): ParsedCliArgs {
     exclude,
     dryRun,
     singlePass,
+    deep,
     format,
+    ...(maxSteps !== undefined ? { maxSteps } : {}),
     ...(maxChecks !== undefined ? { maxChecks } : {}),
     ...(maxTokens !== undefined ? { maxTokens } : {}),
     ...(maxChangedOps !== undefined ? { maxChangedOps } : {}),

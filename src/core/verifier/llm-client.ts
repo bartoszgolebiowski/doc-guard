@@ -1,4 +1,13 @@
-import type { LlmCallResult, LlmClient, TokenUsage, VerificationPrompt } from "./types.js";
+import type {
+  ChatMessage,
+  LlmCallResult,
+  LlmClient,
+  LlmToolCall,
+  LlmToolTurnResult,
+  TokenUsage,
+  ToolDefinition,
+  VerificationPrompt,
+} from "./types.js";
 
 export interface OpenAiCompatibleClientConfig {
   readonly apiKey: string;
@@ -32,6 +41,14 @@ interface ChatCompletionResponse {
   readonly choices?: readonly {
     readonly message?: {
       readonly content?: string | null;
+      readonly tool_calls?: readonly {
+        readonly id?: string;
+        readonly type?: string;
+        readonly function?: {
+          readonly name?: string;
+          readonly arguments?: string;
+        };
+      }[];
     };
   }[];
   readonly usage?: {
@@ -41,6 +58,26 @@ interface ChatCompletionResponse {
   };
   readonly error?: {
     readonly message?: string;
+  };
+}
+
+export function createEmptyTokenUsage(): TokenUsage {
+  return {
+    promptTokens: 0,
+    completionTokens: 0,
+    totalTokens: 0,
+    llmCalls: 0,
+    estimated: false,
+  };
+}
+
+export function addTokenUsage(a: TokenUsage, b: TokenUsage): TokenUsage {
+  return {
+    promptTokens: a.promptTokens + b.promptTokens,
+    completionTokens: a.completionTokens + b.completionTokens,
+    totalTokens: a.totalTokens + b.totalTokens,
+    llmCalls: a.llmCalls + b.llmCalls,
+    estimated: a.estimated || b.estimated,
   };
 }
 
@@ -115,12 +152,9 @@ export class OpenAiCompatibleLlmClient implements LlmClient {
     this.sleepImpl = config.sleepImpl ?? defaultSleep;
   }
 
-  async verify(prompt: VerificationPrompt): Promise<string> {
-    const result = await this.verifyWithUsage(prompt);
-    return result.content;
-  }
-
-  async verifyWithUsage(prompt: VerificationPrompt): Promise<LlmCallResult> {
+  private async postChatCompletion(
+    buildBody: (activeModel: string) => Record<string, unknown>,
+  ): Promise<{ readonly data: ChatCompletionResponse; readonly activeModel: string }> {
     let lastError: Error | undefined;
 
     for (let attempt = 0; attempt <= this.maxRetries; attempt += 1) {
@@ -128,7 +162,6 @@ export class OpenAiCompatibleLlmClient implements LlmClient {
         await this.sleepImpl(backoffWithJitter(attempt));
       }
 
-      // On the final retry attempt, switch to fallbackModel if configured
       const activeModel =
         attempt === this.maxRetries && this.fallbackModel ? this.fallbackModel : this.model;
 
@@ -140,15 +173,7 @@ export class OpenAiCompatibleLlmClient implements LlmClient {
             "Content-Type": "application/json",
             Authorization: `Bearer ${this.apiKey}`,
           },
-          body: JSON.stringify({
-            model: activeModel,
-            temperature: 0,
-            response_format: { type: "json_object" },
-            messages: [
-              { role: "system", content: prompt.systemPrompt },
-              { role: "user", content: prompt.userPrompt },
-            ],
-          }),
+          body: JSON.stringify(buildBody(activeModel)),
           signal: AbortSignal.timeout(this.timeoutMs),
         });
       } catch (err) {
@@ -184,16 +209,75 @@ export class OpenAiCompatibleLlmClient implements LlmClient {
       }
 
       const data = (await response.json()) as ChatCompletionResponse;
-      const content = data.choices?.[0]?.message?.content;
-      if (typeof content !== "string" || !content.trim()) {
-        throw new Error(`LLM returned empty content for model "${activeModel}".`);
-      }
-      return {
-        content,
-        usage: extractTokenUsage(data.usage, prompt, content),
-      };
+      return { data, activeModel };
     }
 
     throw lastError ?? new Error(`LLM request failed for model "${this.model}".`);
+  }
+
+  async verify(prompt: VerificationPrompt): Promise<string> {
+    const result = await this.verifyWithUsage(prompt);
+    return result.content;
+  }
+
+  async verifyWithUsage(prompt: VerificationPrompt): Promise<LlmCallResult> {
+    const { data, activeModel } = await this.postChatCompletion((model) => ({
+      model,
+      temperature: 0,
+      response_format: { type: "json_object" },
+      messages: [
+        { role: "system", content: prompt.systemPrompt },
+        { role: "user", content: prompt.userPrompt },
+      ],
+    }));
+
+    const content = data.choices?.[0]?.message?.content;
+    if (typeof content !== "string" || !content.trim()) {
+      throw new Error(`LLM returned empty content for model "${activeModel}".`);
+    }
+    return {
+      content,
+      usage: extractTokenUsage(data.usage, prompt, content),
+    };
+  }
+
+  async chatWithTools(
+    messages: readonly ChatMessage[],
+    tools: readonly ToolDefinition[],
+    toolChoice:
+      | "auto"
+      | "required"
+      | { readonly type: "function"; readonly function: { readonly name: string } } = "auto",
+  ): Promise<LlmToolTurnResult> {
+    const { data } = await this.postChatCompletion((model) => ({
+      model,
+      temperature: 0,
+      messages,
+      tools,
+      tool_choice: toolChoice,
+    }));
+
+    const msg = data.choices?.[0]?.message;
+    const content = typeof msg?.content === "string" ? msg.content : null;
+    const toolCalls: LlmToolCall[] = [];
+    for (const tc of msg?.tool_calls ?? []) {
+      if (tc.id && tc.function?.name) {
+        toolCalls.push({
+          id: tc.id,
+          name: tc.function.name,
+          arguments: tc.function.arguments ?? "{}",
+        });
+      }
+    }
+
+    const serializedInput = JSON.stringify(messages);
+    const serializedOutput = `${content ?? ""}${JSON.stringify(toolCalls)}`;
+    const usage = extractTokenUsage(
+      data.usage,
+      { systemPrompt: "", userPrompt: serializedInput },
+      serializedOutput,
+    );
+
+    return { content, toolCalls, usage };
   }
 }

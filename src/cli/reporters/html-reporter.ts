@@ -112,9 +112,11 @@ export function renderHtmlReport(ctx: ReportContext): string {
   const lowCount = findings.filter((f) => f.severity === "LOW").length;
   const modeLabel = ctx.dryRun
     ? "Dry Run (0 AI calls)"
-    : v?.mode === "agentic"
-      ? "Agentic Workflow (Detective → Critic → Self-Healing Diff)"
-      : "Single-Pass Semantic Verification";
+    : v?.mode === "deep"
+      ? "Deep Investigation Agent (Goal/AC/DoD + Tool Calling)"
+      : v?.mode === "agentic"
+        ? "Agentic Workflow (Detective → Critic → Self-Healing Diff)"
+        : "Single-Pass Semantic Verification";
 
   const mainSection = ctx.dryRun
     ? `<section class="panel">

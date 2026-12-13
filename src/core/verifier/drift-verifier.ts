@@ -8,6 +8,7 @@ import {
   runAgenticVerification,
   type AgentWorkflowOutcome,
 } from "./agent-workflow.js";
+import type { DeepInvestigationContext } from "./deep-agent.js";
 import { serializeCompactContractPayload } from "./prompt-builder.js";
 import type {
   FindingSeverity,
@@ -27,6 +28,8 @@ export interface DriftVerifierOptions {
   readonly maxChecks?: number;
   readonly concurrency?: number;
   readonly mode?: VerificationMode;
+  readonly deepMaxSteps?: number;
+  readonly deepContext?: DeepInvestigationContext;
   readonly cachePath?: string;
   readonly fileContentResolver?: (pair: CandidatePair) => Promise<string>;
 }
@@ -127,6 +130,8 @@ export class DriftVerifier {
   private readonly llmClient: LlmClient;
   private readonly confidenceThreshold: number;
   private readonly defaultMode: VerificationMode;
+  private readonly defaultDeepMaxSteps?: number;
+  private readonly defaultDeepContext?: DeepInvestigationContext;
   private readonly defaultCachePath?: string;
   private readonly fileContentResolver: (pair: CandidatePair) => Promise<string>;
 
@@ -134,6 +139,8 @@ export class DriftVerifier {
     this.llmClient = llmClient;
     this.confidenceThreshold = options?.confidenceThreshold ?? DEFAULT_CONFIDENCE_THRESHOLD;
     this.defaultMode = options?.mode ?? "single-pass";
+    this.defaultDeepMaxSteps = options?.deepMaxSteps;
+    this.defaultDeepContext = options?.deepContext;
     this.defaultCachePath = options?.cachePath;
     this.fileContentResolver = options?.fileContentResolver ?? defaultFileContentResolver;
   }
@@ -145,10 +152,14 @@ export class DriftVerifier {
       readonly maxTokens?: number;
       readonly concurrency?: number;
       readonly mode?: VerificationMode;
+      readonly deepMaxSteps?: number;
+      readonly deepContext?: DeepInvestigationContext;
       readonly cachePath?: string;
     },
   ): Promise<VerificationSummary> {
     const mode = options?.mode ?? this.defaultMode;
+    const deepMaxSteps = options?.deepMaxSteps ?? this.defaultDeepMaxSteps;
+    const deepContext = options?.deepContext ?? this.defaultDeepContext;
     const cachePath = options?.cachePath ?? this.defaultCachePath;
     const maxTokens = options?.maxTokens;
     const totalCandidatePairs = pairs.length;
@@ -185,7 +196,8 @@ export class DriftVerifier {
       return cached;
     };
 
-    const isAgentic = mode === "agentic";
+    const isAgentic = mode === "agentic" || mode === "deep";
+    const isDeep = mode === "deep";
     let nextIdx = 0;
 
     const worker = async (): Promise<void> => {
@@ -216,6 +228,9 @@ export class DriftVerifier {
               getFileContent,
               maxSchemaRepairs: isAgentic ? 1 : 0,
               enableCritic: isAgentic,
+              enableDeepInvestigator: isDeep,
+              ...(deepMaxSteps !== undefined ? { deepMaxSteps } : {}),
+              ...(deepContext ? { deepContext } : {}),
               enableSnippetRepair: isAgentic,
             }));
 

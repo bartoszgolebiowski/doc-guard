@@ -20,6 +20,8 @@ docguard scan --spec <path> --docs <path> [options]
 | `--exclude <glob>` | No | Built-in defaults | Repeatable glob pattern to exclude (e.g. `--exclude "v1/**"`) |
 | `--dry-run` | No | `false` | Deterministic extraction + matching only (**0 AI calls**) |
 | `--single-pass` | No | `false` | Use single-pass LLM check instead of full `Detective → Critic → Repair` workflow |
+| `--deep` | No | `false` | Escalate flagged/uncertain pairs to the tool-calling Deep Investigation Agent (Goal/AC/DoD loop) |
+| `--max-steps <N>` | No | `5` | Maximum tool-calling steps per pair in `--deep` mode |
 | `--max-checks <N>` | No | Unlimited | Cap total candidate pairs sent to the LLM (balanced across priorities) |
 | `--max-tokens <N>` | No | Unlimited | Hard LLM token budget circuit breaker (stops dispatching new uncached checks once reached) |
 | `--max-changed-ops <N>` | No | `25` | Giant-PR guardrail threshold in `--base-spec` diff mode |

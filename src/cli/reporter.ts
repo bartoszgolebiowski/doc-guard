@@ -61,9 +61,11 @@ function renderScanSummary(ctx: ReportContext): string[] {
     `| Mode | ${
       ctx.dryRun
         ? "Dry Run (0 AI calls)"
-        : v?.mode === "agentic"
-          ? "Agentic Verification (Detective → Critic → Self-Healing Diff)"
-          : "Semantic Verification"
+        : v?.mode === "deep"
+          ? "Deep Investigation Agent (Goal/AC/DoD + Tool Calling)"
+          : v?.mode === "agentic"
+            ? "Agentic Verification (Detective → Critic → Self-Healing Diff)"
+            : "Semantic Verification"
     } |`,
     `| OpenAPI Spec | \`${ctx.specPath}\` (OpenAPI ${ctx.extraction.specVersion}) |`,
     `| Docs Directory | \`${ctx.docsPath}\` |`,

@@ -31,6 +31,10 @@ inputs:
     description: "Giant-PR guardrail threshold (skip AI verification if more operations changed)"
     required: false
     default: "25"
+  deep:
+    description: "Enable tool-calling Deep Investigation Agent (Goal/AC/DoD loop) on flagged pairs"
+    required: false
+    default: "false"
   fail-on-drift:
     description: "Fail the workflow check when confirmed contradictions are found (default: false — non-blocking)"
     required: false
@@ -133,6 +137,7 @@ runs:
         INPUT_MAX_CHECKS: ${{ inputs.max-checks }}
         INPUT_MAX_TOKENS: ${{ inputs.max-tokens }}
         INPUT_MAX_CHANGED_OPS: ${{ inputs.max-changed-ops }}
+        INPUT_DEEP: ${{ inputs.deep }}
         INPUT_SUMMARY_JSON: ${{ inputs.summary-json }}
       run: |
         COMMENT_FILE="${RUNNER_TEMP:-/tmp}/docguard-pr-comment.md"
@@ -155,6 +160,9 @@ runs:
         fi
         if [ -n "$INPUT_MAX_CHANGED_OPS" ]; then
           ARGS+=("--max-changed-ops" "$INPUT_MAX_CHANGED_OPS")
+        fi
+        if [ "$INPUT_DEEP" = "true" ]; then
+          ARGS+=("--deep")
         fi
         if [ -n "$INPUT_SUMMARY_JSON" ]; then
           ARGS+=("--summary-json" "$INPUT_SUMMARY_JSON")

@@ -1,5 +1,10 @@
 import type { CandidatePair } from "../types.js";
-import { estimateTokenUsage } from "./llm-client.js";
+import {
+  DEFAULT_DEEP_AGENT_MAX_STEPS,
+  runDeepInvestigation,
+  type DeepInvestigationContext,
+} from "./deep-agent.js";
+import { addTokenUsage, createEmptyTokenUsage, estimateTokenUsage } from "./llm-client.js";
 import { validateMinimalDiff } from "./minimal-diff.js";
 import { buildVerificationPrompt, serializeCompactContractPayload } from "./prompt-builder.js";
 import { REDACTED_SECRET_MARKER, redactSecrets } from "./redact.js";
@@ -220,28 +225,13 @@ export interface RunAgentWorkflowOptions {
   readonly getFileContent: (pair: CandidatePair) => Promise<string>;
   readonly maxSchemaRepairs?: number;
   readonly enableCritic?: boolean;
+  readonly enableDeepInvestigator?: boolean;
+  readonly deepMaxSteps?: number;
+  readonly deepContext?: DeepInvestigationContext;
   readonly enableSnippetRepair?: boolean;
 }
 
-export function createEmptyTokenUsage(): TokenUsage {
-  return {
-    promptTokens: 0,
-    completionTokens: 0,
-    totalTokens: 0,
-    llmCalls: 0,
-    estimated: false,
-  };
-}
-
-export function addTokenUsage(a: TokenUsage, b: TokenUsage): TokenUsage {
-  return {
-    promptTokens: a.promptTokens + b.promptTokens,
-    completionTokens: a.completionTokens + b.completionTokens,
-    totalTokens: a.totalTokens + b.totalTokens,
-    llmCalls: a.llmCalls + b.llmCalls,
-    estimated: a.estimated || b.estimated,
-  };
-}
+export { addTokenUsage, createEmptyTokenUsage };
 
 async function callLlmWithUsage(
   llmClient: LlmClient,
@@ -276,6 +266,7 @@ export async function runAgenticVerification(
   const trace: AgentTraceStep[] = [];
   const maxSchemaRepairs = options.maxSchemaRepairs ?? 1;
   const enableCritic = options.enableCritic ?? true;
+  const enableDeepInvestigator = options.enableDeepInvestigator ?? false;
   const enableSnippetRepair = options.enableSnippetRepair ?? true;
   let schemaRepairRetries = 0;
   let snippetRepairRetries = 0;
@@ -283,7 +274,7 @@ export async function runAgenticVerification(
 
   // --- Stage 0: Deterministic Pre-LLM Secret Redaction ---
   const redaction = redactSecrets(pair.excerpt);
-  const secretsRedacted = redaction.redactedCount;
+  let secretsRedacted = redaction.redactedCount;
   const safePair: CandidatePair = secretsRedacted > 0 ? { ...pair, excerpt: redaction.text } : pair;
 
   // --- Stage 1: Detective Agent + Schema Repair Retry ---
@@ -331,7 +322,15 @@ export async function runAgenticVerification(
     }
   }
 
-  if (!detective?.is_contradiction) {
+  const shouldEscalateDeep =
+    enableDeepInvestigator &&
+    Boolean(options.llmClient.chatWithTools) &&
+    Boolean(
+      detective &&
+        (detective.is_contradiction || detective.confidence < options.confidenceThreshold),
+    );
+
+  if (!detective || (!detective.is_contradiction && !shouldEscalateDeep)) {
     return {
       status: "CLEAN",
       schemaRepairRetries,
@@ -342,17 +341,80 @@ export async function runAgenticVerification(
     };
   }
 
-  // Working verdict state (can be refined by Critic & Snippet Repair)
-  let category = detective.category!;
-  let severity = detective.severity!;
+  // Working verdict state (can be refined by Deep Investigator, Critic & Snippet Repair)
+  let category = detective.category ?? "RENAMED_OR_REMOVED_FIELD";
+  let severity = detective.severity ?? "MEDIUM";
   let confidence = detective.confidence;
+  let contractCitation = detective.contract_citation;
   let explanation = detective.explanation;
   let origSnippet = detective.original_snippet;
   let replSnippet = detective.replacement_snippet;
   let criticNotes: string | undefined;
+  let deepResolved = false;
 
-  // --- Stage 2: Adversarial Critic / Validator Agent ---
-  if (enableCritic) {
+  // --- Stage 2A: Escalating Deep Investigation Agent (Goal / AC / DoD + Tools) ---
+  let cachedFileContent: string | undefined;
+  if (shouldEscalateDeep) {
+    cachedFileContent = await options.getFileContent(safePair);
+    const deepRes = await runDeepInvestigation(safePair, detective, cachedFileContent, {
+      llmClient: options.llmClient,
+      maxSteps: options.deepMaxSteps ?? DEFAULT_DEEP_AGENT_MAX_STEPS,
+      context: options.deepContext,
+    });
+    tokenUsage = addTokenUsage(tokenUsage, deepRes.tokenUsage);
+    secretsRedacted += deepRes.secretsRedacted;
+    trace.push(...deepRes.trace);
+
+    if (deepRes.verdict) {
+      deepResolved = true;
+      criticNotes = deepRes.verdict.critiqueNotes || undefined;
+      confidence = deepRes.verdict.confidence;
+      category = deepRes.verdict.category;
+      severity = deepRes.verdict.severity;
+      contractCitation = deepRes.verdict.contractCitation;
+      explanation = deepRes.verdict.explanation;
+      origSnippet = deepRes.verdict.omitDiff ? null : deepRes.verdict.originalSnippet;
+      replSnippet = deepRes.verdict.omitDiff ? null : deepRes.verdict.replacementSnippet;
+
+      if (deepRes.verdict.decision === "REJECT") {
+        return {
+          status: detective.is_contradiction ? "REJECTED_BY_CRITIC" : "CLEAN",
+          ...(detective.is_contradiction
+            ? {
+                rejected: {
+                  pairId: safePair.id,
+                  filePath: safePair.filePath,
+                  symbolStartLine: safePair.symbolStartLine,
+                  symbolEndLine: safePair.symbolEndLine,
+                  reason: "CRITIC_REJECTED" as const,
+                  category,
+                  confidence,
+                  critiqueNotes: criticNotes,
+                  agentTrace: trace,
+                },
+              }
+            : {}),
+          schemaRepairRetries,
+          snippetRepairRetries,
+          secretsRedacted,
+          tokenUsage,
+          trace,
+        };
+      }
+    } else if (!detective.is_contradiction) {
+      return {
+        status: "CLEAN",
+        schemaRepairRetries,
+        snippetRepairRetries,
+        secretsRedacted,
+        tokenUsage,
+        trace,
+      };
+    }
+  }
+
+  // --- Stage 2B: Adversarial Critic / Validator Agent (fallback when Deep Agent not used) ---
+  if (enableCritic && !deepResolved) {
     const criticStart = performance.now();
     const criticPrompt = buildCriticPrompt(safePair, detective);
     const criticCall = await callLlmWithUsage(options.llmClient, criticPrompt);
@@ -462,7 +524,9 @@ export async function runAgenticVerification(
   // --- Stage 4: Minimal Diff Safety Check + Self-Healing Snippet Retry ---
   const snippetHasRedactedSecret = containsRedactedSecret(origSnippet, replSnippet);
 
-  const fullFileContent = snippetHasRedactedSecret ? "" : await options.getFileContent(safePair);
+  const fullFileContent = snippetHasRedactedSecret
+    ? ""
+    : (cachedFileContent ?? (await options.getFileContent(safePair)));
   let diffCheck = snippetHasRedactedSecret
     ? {
         status: "FALLBACK_EXPLANATION_ONLY" as const,
@@ -546,7 +610,7 @@ export async function runAgenticVerification(
     category,
     severity,
     confidence,
-    contractCitation: detective.contract_citation,
+    contractCitation,
     explanation,
     diffStatus: diffCheck.status,
     ...(diffCheck.fallbackReason ? { diffFallbackReason: diffCheck.fallbackReason } : {}),

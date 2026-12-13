@@ -39,6 +39,13 @@ export {
   type RunAgentWorkflowOptions,
 } from "./verifier/agent-workflow.js";
 export {
+  DEFAULT_DEEP_AGENT_MAX_STEPS,
+  runDeepInvestigation,
+  type DeepInvestigationContext,
+  type DeepInvestigationResult,
+  type DeepInvestigationVerdict,
+} from "./verifier/deep-agent.js";
+export {
   DEFAULT_CONCURRENCY,
   DEFAULT_CONFIDENCE_THRESHOLD,
   DriftVerifier,

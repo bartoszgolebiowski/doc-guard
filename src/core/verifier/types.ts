@@ -15,7 +15,7 @@ export type ContradictionCategory = (typeof CONTRADICTION_CATEGORIES)[number];
 export const FINDING_SEVERITIES = ["HIGH", "MEDIUM", "LOW"] as const;
 export type FindingSeverity = (typeof FINDING_SEVERITIES)[number];
 
-export type VerificationMode = "agentic" | "single-pass";
+export type VerificationMode = "agentic" | "deep" | "single-pass";
 
 export type CriticDecision = "APPROVE" | "REJECT" | "REVISE";
 
@@ -23,6 +23,8 @@ export type AgentTraceStage =
   | "DETECTIVE"
   | "SCHEMA_REPAIR"
   | "CRITIC"
+  | "DEEP_INVESTIGATOR"
+  | "TOOL_CALL"
   | "SNIPPET_REPAIR"
   | "MINIMAL_DIFF_CHECK"
   | "CONFIDENCE_GATE";
@@ -52,9 +54,51 @@ export interface LlmCallResult {
   readonly usage: TokenUsage;
 }
 
+export interface ToolDefinition {
+  readonly type: "function";
+  readonly function: {
+    readonly name: string;
+    readonly description: string;
+    readonly parameters: Readonly<Record<string, unknown>>;
+  };
+}
+
+export interface LlmToolCall {
+  readonly id: string;
+  readonly name: string;
+  readonly arguments: string;
+}
+
+export type ChatMessage =
+  | { readonly role: "system" | "user"; readonly content: string }
+  | {
+      readonly role: "assistant";
+      readonly content: string | null;
+      readonly tool_calls?: readonly {
+        readonly id: string;
+        readonly type: "function";
+        readonly function: { readonly name: string; readonly arguments: string };
+      }[];
+    }
+  | { readonly role: "tool"; readonly tool_call_id: string; readonly content: string };
+
+export interface LlmToolTurnResult {
+  readonly content: string | null;
+  readonly toolCalls: readonly LlmToolCall[];
+  readonly usage: TokenUsage;
+}
+
 export interface LlmClient {
   verify(prompt: VerificationPrompt): Promise<string>;
   verifyWithUsage?(prompt: VerificationPrompt): Promise<LlmCallResult>;
+  chatWithTools?(
+    messages: readonly ChatMessage[],
+    tools: readonly ToolDefinition[],
+    toolChoice?:
+      | "auto"
+      | "required"
+      | { readonly type: "function"; readonly function: { readonly name: string } },
+  ): Promise<LlmToolTurnResult>;
 }
 
 export interface RawVerdict {
