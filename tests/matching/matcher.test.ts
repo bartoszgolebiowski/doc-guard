@@ -233,4 +233,84 @@ describe("PathMatcher & CandidatePair Builder (DISC-02)", () => {
     expect(pairs).toHaveLength(200);
     expect(elapsedMs).toBeLessThan(1000);
   });
+
+  it("deterministically skips sibling API namespaces (e.g., /rest/webhooks/1.0/* when spec owns /rest/api/3/*) and includes sibling sub-paths on method mismatch", () => {
+    const jiraStyleExtraction = {
+      specVersion: "3.0.1",
+      servers: [
+        {
+          rawUrl: "https://your-domain.atlassian.net",
+          host: "your-domain.atlassian.net",
+          basePath: "",
+          isPlaceholderHost: true,
+        },
+      ],
+      facts: [
+        {
+          operationKey: "GET /rest/api/3/webhook",
+          method: "GET" as const,
+          pathTemplate: "/rest/api/3/webhook",
+          servers: [
+            {
+              rawUrl: "https://your-domain.atlassian.net",
+              host: "your-domain.atlassian.net",
+              basePath: "",
+              isPlaceholderHost: true,
+            },
+          ],
+          deprecated: false,
+          auth: [],
+          parameters: [],
+          requestBodies: [],
+          responses: [{ statusCode: "200", contentTypes: ["application/json"] }],
+        },
+        {
+          operationKey: "PUT /rest/api/3/webhook/refresh",
+          method: "PUT" as const,
+          pathTemplate: "/rest/api/3/webhook/refresh",
+          servers: [
+            {
+              rawUrl: "https://your-domain.atlassian.net",
+              host: "your-domain.atlassian.net",
+              basePath: "",
+              isPlaceholderHost: true,
+            },
+          ],
+          deprecated: false,
+          auth: [],
+          parameters: [],
+          requestBodies: [],
+          responses: [{ statusCode: "200", contentTypes: ["application/json"] }],
+        },
+      ],
+      warnings: [],
+    };
+
+    // 1. Sibling namespace (/rest/webhooks/1.0/webhook) is skipped deterministically (0 matches)
+    const siblingNamespace = matchSymbolToContracts(
+      makeSymbol({
+        kind: "CURL",
+        method: "GET",
+        rawUrlOrPath: "https://your-domain.atlassian.net/rest/webhooks/1.0/webhook",
+      }),
+      jiraStyleExtraction,
+    );
+    expect(siblingNamespace).toHaveLength(0);
+
+    // 2. Method mismatch on /rest/api/3/webhook includes sibling PUT /rest/api/3/webhook/refresh
+    const methodMismatch = matchSymbolToContracts(
+      makeSymbol({
+        kind: "CURL",
+        method: "PUT",
+        rawUrlOrPath: "https://your-domain.atlassian.net/rest/api/3/webhook",
+      }),
+      jiraStyleExtraction,
+    );
+    expect(methodMismatch).toHaveLength(1);
+    expect(methodMismatch[0]?.matchType).toBe("PATH_MATCH_METHOD_MISMATCH");
+    expect(methodMismatch[0]?.relatedFacts?.map((f) => f.operationKey)).toEqual([
+      "GET /rest/api/3/webhook",
+      "PUT /rest/api/3/webhook/refresh",
+    ]);
+  });
 });

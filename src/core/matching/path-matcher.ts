@@ -183,11 +183,30 @@ export interface CompiledContractIndex {
   readonly extraction: ExtractionResult;
   readonly allServers: readonly ServerOrigin[];
   readonly concreteSpecHosts: ReadonlySet<string>;
+  readonly ownedNamespaces: ReadonlySet<string>;
   readonly factsByPath: ReadonlyMap<string, readonly ContractFact[]>;
   readonly templatesBySegCount: ReadonlyMap<
     number,
     readonly { template: string; segs: readonly string[] }[]
   >;
+}
+
+const VERSION_SEGMENT_RE = /^(?:v\d+(?:\.\d+)*|\d+(?:\.\d+)+|[1-9])$/i;
+
+/**
+ * Extracts the non-empty API namespace prefix preceding a version segment
+ * (e.g. "/rest/api/3/issue" -> "/rest/api", "/rest/webhooks/1.0/webhook" -> "/rest/webhooks").
+ * Returns undefined for root-versioned paths like "/v2/customers" or unversioned paths.
+ */
+function extractApiNamespaceBeforeVersion(pathname: string): string | undefined {
+  const segs = splitSegments(pathname).map((s) => s.toLowerCase());
+  const limit = Math.min(segs.length, 4);
+  for (let i = 1; i < limit; i += 1) {
+    if (VERSION_SEGMENT_RE.test(segs[i]!)) {
+      return `/${segs.slice(0, i).join("/")}`;
+    }
+  }
+  return undefined;
 }
 
 export function compileContractIndex(extraction: ExtractionResult): CompiledContractIndex {
@@ -197,10 +216,21 @@ export function compileContractIndex(extraction: ExtractionResult): CompiledCont
   );
 
   const factsByPath = new Map<string, ContractFact[]>();
+  const ownedNamespaces = new Set<string>();
+
+  for (const s of allServers) {
+    if (s.basePath) {
+      const ns = extractApiNamespaceBeforeVersion(s.basePath);
+      if (ns) ownedNamespaces.add(ns);
+    }
+  }
+
   for (const fact of extraction.facts) {
     if (fact.isWebhook) {
       continue;
     }
+    const ns = extractApiNamespaceBeforeVersion(fact.pathTemplate);
+    if (ns) ownedNamespaces.add(ns);
     const existing = factsByPath.get(fact.pathTemplate);
     if (existing) {
       existing.push(fact);
@@ -224,6 +254,7 @@ export function compileContractIndex(extraction: ExtractionResult): CompiledCont
     extraction,
     allServers,
     concreteSpecHosts,
+    ownedNamespaces,
     factsByPath,
     templatesBySegCount,
   };
@@ -264,7 +295,14 @@ export function matchSymbolWithIndex(
     return [];
   }
 
-  const { extraction, allServers, concreteSpecHosts, factsByPath, templatesBySegCount } = compiled;
+  const {
+    extraction,
+    allServers,
+    concreteSpecHosts,
+    ownedNamespaces,
+    factsByPath,
+    templatesBySegCount,
+  } = compiled;
 
   // External-host filter
   let explicitSpecHostMatch = false;
@@ -327,9 +365,21 @@ export function matchSymbolWithIndex(
             normalizedPath,
           });
         } else {
+          // Include sibling sub-paths supporting the documented HTTP method (e.g. PUT /webhook/refresh for PUT /webhook)
+          const siblingPrefix = `${template.replace(/\/+$/, "")}/`;
+          const siblingMethodMatches: ContractFact[] = [];
+          for (const [otherPath, otherOps] of factsByPath.entries()) {
+            if (otherPath.startsWith(siblingPrefix)) {
+              for (const op of otherOps) {
+                if (op.method === symbol.method && siblingMethodMatches.length < 3) {
+                  siblingMethodMatches.push(op);
+                }
+              }
+            }
+          }
           results.push({
             matchType: "PATH_MATCH_METHOD_MISMATCH",
-            relatedFacts: opsOnPath,
+            relatedFacts: [...opsOnPath, ...siblingMethodMatches],
             normalizedPath,
           });
         }
@@ -358,7 +408,14 @@ export function matchSymbolWithIndex(
     ((explicitSpecHostMatch && (hasExplicitHttpSignal || matchedNonEmptyBasePath)) ||
       (matchedNonEmptyBasePath && hasExplicitHttpSignal));
 
-  if (isSpecOriginPath && extraction.facts.length > 0) {
+  // Namespace scope guard: when the spec owns explicit versioned API namespace(s)
+  // (e.g. "/rest/api") and an unmatched URL targets a DIFFERENT sibling namespace
+  // (e.g. "/rest/webhooks/1.0/..."), skip it deterministically (0 AI calls).
+  const docNamespace = extractApiNamespaceBeforeVersion(parsed.path);
+  const withinOwnedNamespace =
+    ownedNamespaces.size === 0 || !docNamespace || ownedNamespaces.has(docNamespace);
+
+  if (isSpecOriginPath && withinOwnedNamespace && extraction.facts.length > 0) {
     const primaryNormalized = Array.from(candidatePaths)[0] ?? parsed.path;
     const rankedClosest = [...extraction.facts]
       .map((fact) => ({

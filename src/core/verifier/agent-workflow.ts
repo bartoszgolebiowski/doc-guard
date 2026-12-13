@@ -38,7 +38,7 @@ const CRITIC_SYSTEM_PROMPT = [
   "1. Non-Contradiction Allowlist: omitted optional params/fields, partial/truncated response snippets ('...'), illustrative placeholders (cus_123, sk_test_123, <YOUR_API_KEY>), unmentioned endpoints, conceptual prose, third-party URLs, browser OAuth authorize redirects (/oauth/authorize), or spec-serving URLs (/openapi.json).",
   "2. Historical / Migration / Changelog / Upgrade Guide context: if the doc explicitly describes a legacy/deprecated v1/v2 endpoint as historical or being migrated away from, do NOT flag it as a broken live request.",
   "3. Spec Misreading: the OpenAPI contract actually allows what the doc shows (e.g., via oneOf/anyOf, optional param, alternate auth, or serverBasePaths prefix such as '/v2' + '/customers/{id}' === '/v2/customers/{id}').",
-  "4. Unsafe Replacement Diff on Unmatched Path: if the contradiction is real (endpoint absent from OpenAPI spec) but the proposed replacement swaps it for a semantically unrelated endpoint, choose REVISE with omit_diff: true.",
+  "4. Unsafe Replacement Diff: NEVER approve a replacement that (a) swaps an endpoint across different API namespaces (e.g. /rest/webhooks/1.0/ -> /rest/api/3/), (b) points users to a `deprecated: true` operation, or (c) swaps for a semantically unrelated endpoint — choose REVISE with omit_diff: true (or REJECT if it is an uncovered sibling API namespace).",
   "",
   "Choose:",
   "- APPROVE: the contradiction is concrete, runtime-verifiable, and the explanation/snippets are accurate.",
