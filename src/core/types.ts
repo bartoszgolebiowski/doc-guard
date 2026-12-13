@@ -62,6 +62,7 @@ export interface ContractFact {
   readonly operationKey: string;
   readonly method: HttpMethod;
   readonly pathTemplate: string;
+  readonly isWebhook?: boolean;
   readonly operationId?: string;
   readonly servers: readonly ServerOrigin[];
   readonly deprecated: boolean;

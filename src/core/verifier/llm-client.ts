@@ -23,7 +23,7 @@ function defaultSleep(ms: number): Promise<void> {
 }
 
 function backoffWithJitter(attempt: number): number {
-  const base = 800 * Math.pow(2, attempt - 1);
+  const base = 800 * 2 ** (attempt - 1);
   const jitter = Math.floor(Math.random() * 350);
   return base + jitter;
 }
@@ -97,7 +97,7 @@ export class OpenAiCompatibleLlmClient implements LlmClient {
   private readonly sleepImpl: (ms: number) => Promise<void>;
 
   constructor(config: OpenAiCompatibleClientConfig) {
-    if (!config.apiKey || !config.apiKey.trim()) {
+    if (!config.apiKey?.trim()) {
       throw new Error(
         "Missing DOCGUARD_API_KEY. Set DOCGUARD_API_KEY in your environment (or use --dry-run for zero AI calls).",
       );

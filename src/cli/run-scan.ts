@@ -6,9 +6,11 @@ import {
   SpecLoadError,
   buildCandidatePairs,
   buildDocIndex,
+  buildSpecProseCandidatePairs,
   diffContractFacts,
   extractContractFacts,
   filterCandidatePairsByDiff,
+  type CandidatePair,
   type ContractDiffResult,
   type DocIndex,
   type LlmClient,
@@ -19,12 +21,15 @@ import {
   parseCliArgs,
   type ParsedCliArgs,
   type ReportFormat,
+  type ScanCliArgs,
 } from "./args.js";
+import { loadDocGuardConfig } from "./config.js";
 import { renderMarkdownReport, type ReportContext } from "./reporter.js";
 import { renderAgentJsonReport } from "./reporters/agent-reporter.js";
 import { renderHtmlReport } from "./reporters/html-reporter.js";
 import { renderPrCommentReport } from "./reporters/pr-comment-reporter.js";
 import { renderRoiSummaryJson } from "./reporters/roi-summary.js";
+import { renderSarifReport } from "./reporters/sarif-reporter.js";
 
 export const EXIT_CODE_CLEAN = 0;
 export const EXIT_CODE_ERROR = 1;
@@ -48,6 +53,8 @@ function renderSingleFormat(ctx: ReportContext, format: ReportFormat): string {
       return renderAgentJsonReport(ctx);
     case "pr-comment":
       return renderPrCommentReport(ctx);
+    case "sarif":
+      return renderSarifReport(ctx);
     default:
       return renderMarkdownReport(ctx);
   }
@@ -101,6 +108,14 @@ async function emitReports(
   }
 }
 
+function scopeFilePathForTarget(filePath: string, safeName: string): string {
+  const ext = path.extname(filePath);
+  if (!ext) {
+    return `${filePath}.${safeName}`;
+  }
+  return `${filePath.slice(0, -ext.length)}.${safeName}${ext}`;
+}
+
 export async function runCli(argv: readonly string[], deps?: RunCliDeps): Promise<number> {
   const stdout = deps?.stdout ?? ((text: string) => process.stdout.write(text));
   const stderr = deps?.stderr ?? ((text: string) => process.stderr.write(text));
@@ -126,155 +141,46 @@ export async function runCli(argv: readonly string[], deps?: RunCliDeps): Promis
   }
 
   try {
-    const reportOptions = {
-      format: parsed.format,
-      outputPath: parsed.outputPath,
-      reportDir: parsed.reportDir,
-      summaryJsonPath: parsed.summaryJsonPath,
-    };
+    if (parsed.configPath) {
+      const config = await loadDocGuardConfig(parsed.configPath);
+      let worstExitCode = EXIT_CODE_CLEAN;
 
-    // 1. Fail-fast OpenAPI spec extraction before any doc scanning or AI calls
-    const extraction = await extractContractFacts(parsed.specPath);
-
-    // 1b. Optional incremental diff mode (--base-spec): deterministic No-Op & Giant-PR guardrails
-    let contractDiff: ContractDiffResult | undefined;
-    const maxChangedOps = parsed.maxChangedOps ?? DEFAULT_MAX_CHANGED_OPS;
-    if (parsed.baseSpecPath) {
-      const baseExtraction = await extractContractFacts(parsed.baseSpecPath);
-      contractDiff = diffContractFacts(baseExtraction, extraction);
-
-      const emptyDocIndex: DocIndex = {
-        docsRoot: path.resolve(parsed.docsPath),
-        filesScanned: 0,
-        filesSkippedOversized: 0,
-        files: [],
-        totalSymbols: 0,
-        totalSuppressedSymbols: 0,
-      };
-
-      if (!contractDiff.hasContractChanges) {
-        await emitReports(
-          {
-            specPath: parsed.specPath,
-            docsPath: parsed.docsPath,
-            dryRun: parsed.dryRun,
-            extraction,
-            docIndex: emptyDocIndex,
-            candidatePairs: [],
-            contractDiff,
-            maxChecks: parsed.maxChecks,
-            maxTokens: parsed.maxTokens,
-            maxChangedOps,
-          },
-          reportOptions,
-          stdout,
-        );
-        return EXIT_CODE_CLEAN;
+      for (const target of config.targets) {
+        const safeName = target.name.replace(/[^a-zA-Z0-9._-]+/g, "-");
+        const targetScan: ScanCliArgs & { readonly specPath: string } = {
+          ...parsed,
+          specPath: target.spec,
+          ...(target.baseSpec ? { baseSpecPath: target.baseSpec } : {}),
+          ...(target.docs ? { docsPath: target.docs } : {}),
+          checkSpecProse: target.checkSpecProse ?? parsed.checkSpecProse,
+          exclude: [...parsed.exclude, ...(target.exclude ?? [])],
+          ...(target.maxChecks !== undefined ? { maxChecks: target.maxChecks } : {}),
+          ...(target.maxTokens !== undefined ? { maxTokens: target.maxTokens } : {}),
+          ...(parsed.reportDir ? { reportDir: path.join(parsed.reportDir, safeName) } : {}),
+          ...(parsed.outputPath
+            ? { outputPath: scopeFilePathForTarget(parsed.outputPath, safeName) }
+            : {}),
+          ...(parsed.summaryJsonPath
+            ? { summaryJsonPath: scopeFilePathForTarget(parsed.summaryJsonPath, safeName) }
+            : {}),
+        };
+        const code = await runSingleScan(targetScan, stdout, env, deps);
+        if (code === EXIT_CODE_ERROR) {
+          return EXIT_CODE_ERROR;
+        }
+        if (code === EXIT_CODE_DRIFT_FOUND) {
+          worstExitCode = EXIT_CODE_DRIFT_FOUND;
+        }
       }
-
-      if (!parsed.dryRun && contractDiff.changedOperationKeys.length > maxChangedOps) {
-        await emitReports(
-          {
-            specPath: parsed.specPath,
-            docsPath: parsed.docsPath,
-            dryRun: false,
-            extraction,
-            docIndex: emptyDocIndex,
-            candidatePairs: [],
-            contractDiff,
-            giantPrSkipped: true,
-            maxChecks: parsed.maxChecks,
-            maxTokens: parsed.maxTokens,
-            maxChangedOps,
-          },
-          reportOptions,
-          stdout,
-        );
-        return EXIT_CODE_CLEAN;
-      }
+      return worstExitCode;
     }
 
-    // 2. Zero-config doc discovery & symbol indexing
-    const docIndex = await buildDocIndex(parsed.docsPath, {
-      exclude: parsed.exclude,
-    });
-
-    // 3. Deterministic candidate-pair matching & optional diff scoping
-    const allCandidatePairs = buildCandidatePairs(extraction, docIndex);
-    const candidatePairs = contractDiff
-      ? filterCandidatePairsByDiff(allCandidatePairs, contractDiff)
-      : allCandidatePairs;
-
-    // 4. Dry-run path: 0 AI calls
-    if (parsed.dryRun) {
-      await emitReports(
-        {
-          specPath: parsed.specPath,
-          docsPath: parsed.docsPath,
-          dryRun: true,
-          extraction,
-          docIndex,
-          candidatePairs,
-          contractDiff,
-          maxChecks: parsed.maxChecks,
-          maxTokens: parsed.maxTokens,
-          maxChangedOps,
-        },
-        reportOptions,
-        stdout,
-      );
-      return EXIT_CODE_CLEAN;
-    }
-
-    // 5. Fail-fast LLM config check (only after No-Op / Giant-PR / dry-run short-circuits)
-    const timeoutFromEnv = env["DOCGUARD_TIMEOUT_MS"]
-      ? Number(env["DOCGUARD_TIMEOUT_MS"])
-      : undefined;
-    const llmClient =
-      deps?.llmClient ??
-      new OpenAiCompatibleLlmClient({
-        apiKey: env["DOCGUARD_API_KEY"] ?? "",
-        baseUrl: env["DOCGUARD_BASE_URL"],
-        model: env["DOCGUARD_MODEL"],
-        fallbackModel: env["DOCGUARD_FALLBACK_MODEL"],
-        ...(timeoutFromEnv && Number.isFinite(timeoutFromEnv) && timeoutFromEnv > 0
-          ? { timeoutMs: timeoutFromEnv }
-          : {}),
-      });
-
-    // 6. Semantic verification path (agentic multi-stage workflow by default)
-    const mode = parsed.singlePass ? "single-pass" : "agentic";
-    const verifier = new DriftVerifier(llmClient, {
-      mode,
-      cachePath: parsed.cachePath,
-    });
-    const verification = await verifier.verifyPairs(candidatePairs, {
-      maxChecks: parsed.maxChecks,
-      maxTokens: parsed.maxTokens,
-      concurrency: parsed.concurrency,
-      mode,
-      cachePath: parsed.cachePath,
-    });
-
-    await emitReports(
-      {
-        specPath: parsed.specPath,
-        docsPath: parsed.docsPath,
-        dryRun: false,
-        extraction,
-        docIndex,
-        candidatePairs,
-        verification,
-        contractDiff,
-        maxChecks: parsed.maxChecks,
-        maxTokens: parsed.maxTokens,
-        maxChangedOps,
-      },
-      reportOptions,
+    return await runSingleScan(
+      parsed as ScanCliArgs & { readonly specPath: string },
       stdout,
+      env,
+      deps,
     );
-
-    return verification.confirmedFindings > 0 ? EXIT_CODE_DRIFT_FOUND : EXIT_CODE_CLEAN;
   } catch (err) {
     if (err instanceof SpecLoadError) {
       stderr(`Spec Error [${err.code}]: ${err.message}\n`);
@@ -288,4 +194,168 @@ export async function runCli(argv: readonly string[], deps?: RunCliDeps): Promis
     stderr(`Fatal Error: ${message}\n`);
     return EXIT_CODE_ERROR;
   }
+}
+
+async function runSingleScan(
+  parsed: ScanCliArgs & { readonly specPath: string },
+  stdout: (text: string) => void,
+  env: Readonly<Record<string, string | undefined>>,
+  deps?: RunCliDeps,
+): Promise<number> {
+  const reportOptions = {
+    format: parsed.format,
+    outputPath: parsed.outputPath,
+    reportDir: parsed.reportDir,
+    summaryJsonPath: parsed.summaryJsonPath,
+  };
+
+  // 1. Fail-fast OpenAPI spec extraction before any doc scanning or AI calls
+  const extraction = await extractContractFacts(parsed.specPath);
+
+  const docsLabel = parsed.docsPath ?? "(spec-prose-only)";
+  const emptyDocIndex: DocIndex = {
+    docsRoot: parsed.docsPath
+      ? path.resolve(parsed.docsPath)
+      : path.dirname(path.resolve(parsed.specPath)),
+    filesScanned: 0,
+    filesSkippedOversized: 0,
+    files: [],
+    totalSymbols: 0,
+    totalSuppressedSymbols: 0,
+  };
+
+  // 1b. Optional incremental diff mode (--base-spec): deterministic No-Op & Giant-PR guardrails
+  let contractDiff: ContractDiffResult | undefined;
+  const maxChangedOps = parsed.maxChangedOps ?? DEFAULT_MAX_CHANGED_OPS;
+  if (parsed.baseSpecPath) {
+    const baseExtraction = await extractContractFacts(parsed.baseSpecPath);
+    contractDiff = diffContractFacts(baseExtraction, extraction);
+
+    if (!contractDiff.hasContractChanges) {
+      await emitReports(
+        {
+          specPath: parsed.specPath,
+          docsPath: docsLabel,
+          dryRun: parsed.dryRun,
+          extraction,
+          docIndex: emptyDocIndex,
+          candidatePairs: [],
+          contractDiff,
+          maxChecks: parsed.maxChecks,
+          maxTokens: parsed.maxTokens,
+          maxChangedOps,
+        },
+        reportOptions,
+        stdout,
+      );
+      return EXIT_CODE_CLEAN;
+    }
+
+    if (!parsed.dryRun && contractDiff.changedOperationKeys.length > maxChangedOps) {
+      await emitReports(
+        {
+          specPath: parsed.specPath,
+          docsPath: docsLabel,
+          dryRun: false,
+          extraction,
+          docIndex: emptyDocIndex,
+          candidatePairs: [],
+          contractDiff,
+          giantPrSkipped: true,
+          maxChecks: parsed.maxChecks,
+          maxTokens: parsed.maxTokens,
+          maxChangedOps,
+        },
+        reportOptions,
+        stdout,
+      );
+      return EXIT_CODE_CLEAN;
+    }
+  }
+
+  // 2. Zero-config doc discovery & symbol indexing (optional when --check-spec-prose is set)
+  const docIndex = parsed.docsPath
+    ? await buildDocIndex(parsed.docsPath, { exclude: parsed.exclude })
+    : emptyDocIndex;
+
+  // 3. Deterministic candidate-pair matching (+ optional spec-prose self-contradiction pairs)
+  const docPairs = parsed.docsPath ? buildCandidatePairs(extraction, docIndex) : [];
+  const specProsePairs = parsed.checkSpecProse
+    ? await buildSpecProseCandidatePairs(parsed.specPath, extraction)
+    : [];
+  const allCandidatePairs: CandidatePair[] = [...docPairs, ...specProsePairs];
+  const candidatePairs = contractDiff
+    ? filterCandidatePairsByDiff(allCandidatePairs, contractDiff)
+    : allCandidatePairs;
+
+  // 4. Dry-run path: 0 AI calls
+  if (parsed.dryRun) {
+    await emitReports(
+      {
+        specPath: parsed.specPath,
+        docsPath: docsLabel,
+        dryRun: true,
+        extraction,
+        docIndex,
+        candidatePairs,
+        contractDiff,
+        maxChecks: parsed.maxChecks,
+        maxTokens: parsed.maxTokens,
+        maxChangedOps,
+      },
+      reportOptions,
+      stdout,
+    );
+    return EXIT_CODE_CLEAN;
+  }
+
+  // 5. Fail-fast LLM config check (only after No-Op / Giant-PR / dry-run short-circuits)
+  const timeoutFromEnv = env["DOCGUARD_TIMEOUT_MS"]
+    ? Number(env["DOCGUARD_TIMEOUT_MS"])
+    : undefined;
+  const llmClient =
+    deps?.llmClient ??
+    new OpenAiCompatibleLlmClient({
+      apiKey: env["DOCGUARD_API_KEY"] ?? "",
+      baseUrl: env["DOCGUARD_BASE_URL"],
+      model: env["DOCGUARD_MODEL"],
+      fallbackModel: env["DOCGUARD_FALLBACK_MODEL"],
+      ...(timeoutFromEnv && Number.isFinite(timeoutFromEnv) && timeoutFromEnv > 0
+        ? { timeoutMs: timeoutFromEnv }
+        : {}),
+    });
+
+  // 6. Semantic verification path (agentic multi-stage workflow by default)
+  const mode = parsed.singlePass ? "single-pass" : "agentic";
+  const verifier = new DriftVerifier(llmClient, {
+    mode,
+    cachePath: parsed.cachePath,
+  });
+  const verification = await verifier.verifyPairs(candidatePairs, {
+    maxChecks: parsed.maxChecks,
+    maxTokens: parsed.maxTokens,
+    concurrency: parsed.concurrency,
+    mode,
+    cachePath: parsed.cachePath,
+  });
+
+  await emitReports(
+    {
+      specPath: parsed.specPath,
+      docsPath: docsLabel,
+      dryRun: false,
+      extraction,
+      docIndex,
+      candidatePairs,
+      verification,
+      contractDiff,
+      maxChecks: parsed.maxChecks,
+      maxTokens: parsed.maxTokens,
+      maxChangedOps,
+    },
+    reportOptions,
+    stdout,
+  );
+
+  return verification.confirmedFindings > 0 ? EXIT_CODE_DRIFT_FOUND : EXIT_CODE_CLEAN;
 }

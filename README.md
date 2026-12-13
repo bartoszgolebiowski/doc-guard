@@ -79,6 +79,7 @@ Running with `--report-dir` generates three ready-to-use outputs:
 ## Documentation
 
 - [Getting Started & Installation](./docs/getting-started.md) — Prerequisites, setup, `.env` BYOK providers (OpenAI, OpenRouter, Ollama, Bedrock via LiteLLM), and your first scan.
+- [GitHub Action (CI Truth Gate)](./docs/github-action.md) — Cross-repo `base..head` OpenAPI diffing, 0-AI-call No-Op, idempotent PR comments, and zero-code ROI summary artifacts.
 - [How It Works & Open-Source Architecture](./docs/how-it-works.md) — Deep dive into Static vs. Agentic LLM stages, Non-Contradiction Allowlist, Minimal Diff safety, and Zero Code Retention.
-- [CLI Reference](./docs/cli-reference.md) — Complete flag reference, environment variables, exit codes (`0`/`1`/`2`), checkpoint caching (`--cache`), and batch auditing.
+- [CLI Reference](./docs/cli-reference.md) — Complete flag reference (`--base-spec`, `--config`, `--check-spec-prose`, `--max-tokens`, `--format sarif|pr-comment`), inline `docguard-ignore` suppressions, exit codes (`0`/`1`/`2`), and checkpoint caching.
 - [Programmatic Core API Reference](./docs/api-reference.md) — Import `docguard`'s decoupled `src/core/` engine directly into TypeScript/Node.js scripts or CI/CD pipelines.

@@ -331,7 +331,7 @@ export async function runAgenticVerification(
     }
   }
 
-  if (!detective || !detective.is_contradiction) {
+  if (!detective?.is_contradiction) {
     return {
       status: "CLEAN",
       schemaRepairRetries,

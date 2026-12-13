@@ -1,10 +1,12 @@
-export type ReportFormat = "markdown" | "html" | "agent-json" | "pr-comment";
+export type ReportFormat = "markdown" | "html" | "agent-json" | "pr-comment" | "sarif";
 
 export interface ScanCliArgs {
   readonly command: "scan";
-  readonly specPath: string;
+  readonly configPath?: string;
+  readonly specPath?: string;
   readonly baseSpecPath?: string;
-  readonly docsPath: string;
+  readonly docsPath?: string;
+  readonly checkSpecProse: boolean;
   readonly exclude: readonly string[];
   readonly dryRun: boolean;
   readonly singlePass: boolean;
@@ -42,9 +44,11 @@ Usage:
   docguard scan --spec <path> --docs <path> [options]
 
 Options:
-  --spec <path>              Path to OpenAPI 3.0 / 3.1 YAML or JSON specification (required)
+  --config <file>            Multi-spec config JSON (docguard.config.json) defining multiple targets
+  --spec <path>              Path to OpenAPI 3.0 / 3.1 YAML or JSON specification (required unless --config)
   --base-spec <path>         Optional base OpenAPI spec for incremental diff mode (0 changes = 0 AI calls)
-  --docs <path>              Path to target documentation directory (required)
+  --docs <path>              Path to target documentation directory (required unless --check-spec-prose or --config)
+  --check-spec-prose         Also verify OpenAPI internal descriptions/examples against their own schema
   --exclude <glob>           Glob pattern to exclude from doc scanning (repeatable)
   --dry-run                  Run deterministic extraction & discovery with 0 AI calls
   --single-pass              Disable multi-stage Detective -> Critic -> Repair workflow
@@ -52,7 +56,7 @@ Options:
   --max-tokens <N>           Hard LLM token budget circuit breaker (stops new checks once reached)
   --max-changed-ops <N>      Giant-PR guardrail in diff mode (default: 25 changed operations)
   --concurrency <N>          Max concurrent LLM verifications (default: 5)
-  --format <fmt>             Output format: markdown | html | agent-json | pr-comment (default: markdown)
+  --format <fmt>             Output format: markdown | html | agent-json | pr-comment | sarif (default: markdown)
   --output <file>            Write single report (in --format) to <file> instead of stdout
   --report-dir <dir>         Generate ALL 3 reports in <dir>: report.md, report.html, report.agent.json
   --summary-json <file>      Write zero-code ROI summary metadata JSON to <file>
@@ -71,7 +75,13 @@ Exit Codes:
   1  Fatal input, spec, or runtime error
 `;
 
-const VALID_FORMATS = new Set<ReportFormat>(["markdown", "html", "agent-json", "pr-comment"]);
+const VALID_FORMATS = new Set<ReportFormat>([
+  "markdown",
+  "html",
+  "agent-json",
+  "pr-comment",
+  "sarif",
+]);
 
 function parsePositiveOrZeroInt(flag: string, raw: string, min = 0): number {
   const parsed = Number(raw);
@@ -98,9 +108,11 @@ export function parseCliArgs(argv: readonly string[]): ParsedCliArgs {
     );
   }
 
+  let configPath: string | undefined;
   let specPath: string | undefined;
   let baseSpecPath: string | undefined;
   let docsPath: string | undefined;
+  let checkSpecProse = false;
   const exclude: string[] = [];
   let dryRun = false;
   let singlePass = false;
@@ -126,7 +138,11 @@ export function parseCliArgs(argv: readonly string[]): ParsedCliArgs {
       return next;
     };
 
-    if (arg === "--spec") {
+    if (arg === "--config") {
+      configPath = readValue("--config");
+    } else if (arg.startsWith("--config=")) {
+      configPath = arg.slice("--config=".length);
+    } else if (arg === "--spec") {
       specPath = readValue("--spec");
     } else if (arg.startsWith("--spec=")) {
       specPath = arg.slice("--spec=".length);
@@ -148,6 +164,8 @@ export function parseCliArgs(argv: readonly string[]): ParsedCliArgs {
       exclude.push(val);
     } else if (arg === "--dry-run") {
       dryRun = true;
+    } else if (arg === "--check-spec-prose") {
+      checkSpecProse = true;
     } else if (arg === "--single-pass") {
       singlePass = true;
     } else if (arg === "--max-checks") {
@@ -211,18 +229,24 @@ export function parseCliArgs(argv: readonly string[]): ParsedCliArgs {
     }
   }
 
-  if (!specPath) {
-    throw new CliArgumentError("Missing required flag: --spec <path>.");
-  }
-  if (!docsPath) {
-    throw new CliArgumentError("Missing required flag: --docs <path>.");
+  if (!configPath) {
+    if (!specPath) {
+      throw new CliArgumentError("Missing required flag: --spec <path> (or --config <file>).");
+    }
+    if (!docsPath && !checkSpecProse) {
+      throw new CliArgumentError(
+        "Missing required flag: --docs <path> (or pass --check-spec-prose).",
+      );
+    }
   }
 
   return {
     command: "scan",
-    specPath,
+    ...(configPath !== undefined ? { configPath } : {}),
+    ...(specPath !== undefined ? { specPath } : {}),
     ...(baseSpecPath !== undefined ? { baseSpecPath } : {}),
-    docsPath,
+    ...(docsPath !== undefined ? { docsPath } : {}),
+    checkSpecProse,
     exclude,
     dryRun,
     singlePass,

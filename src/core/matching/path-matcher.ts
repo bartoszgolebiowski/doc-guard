@@ -49,7 +49,7 @@ function parseDocumentedTarget(rawUrlOrPath: string): ParsedTarget | undefined {
   // Handle placeholder prefix like $BASE_URL/v2/customers or <BASE_URL>/customers
   const varPrefixMatch =
     /^(\$[A-Za-z_][A-Za-z0-9_]*|\$\{[^}]+\}|<[^>]+>|\{\{[^}]+\}\})(\/.*)$/.exec(trimmed);
-  if (varPrefixMatch && varPrefixMatch[2]) {
+  if (varPrefixMatch?.[2]) {
     return {
       isPlaceholderHost: true,
       path: normalizePathSlashes(varPrefixMatch[2]),
@@ -198,6 +198,9 @@ export function compileContractIndex(extraction: ExtractionResult): CompiledCont
 
   const factsByPath = new Map<string, ContractFact[]>();
   for (const fact of extraction.facts) {
+    if (fact.isWebhook) {
+      continue;
+    }
     const existing = factsByPath.get(fact.pathTemplate);
     if (existing) {
       existing.push(fact);

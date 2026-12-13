@@ -420,48 +420,61 @@ export async function extractContractFacts(specPath: string): Promise<Extraction
     ? components["securitySchemes"]
     : {};
 
-  const paths = isPlainRecord(document["paths"]) ? document["paths"] : {};
-  const facts: ContractFact[] = [];
-
-  for (const [rawPath, pathItem] of Object.entries(paths)) {
-    if (!isPlainRecord(pathItem)) {
-      continue;
-    }
-    const pathTemplate = rawPath.startsWith("/") ? rawPath : `/${rawPath}`;
-    const pathServers = extractServers(pathItem["servers"]);
-    const pathParams = pathItem["parameters"];
-
-    for (const { key, method } of HTTP_METHODS) {
-      const op = pathItem[key];
-      if (!isPlainRecord(op)) {
+  const collectPathItems = (container: Record<string, unknown>, isWebhook: boolean): void => {
+    for (const [rawKey, pathItem] of Object.entries(container)) {
+      if (!isPlainRecord(pathItem)) {
         continue;
       }
+      const pathTemplate = isWebhook ? rawKey : rawKey.startsWith("/") ? rawKey : `/${rawKey}`;
+      const pathServers = extractServers(pathItem["servers"]);
+      const pathParams = pathItem["parameters"];
 
-      const opServers = extractServers(op["servers"]);
-      const effectiveServers =
-        opServers.length > 0 ? opServers : pathServers.length > 0 ? pathServers : rootServers;
+      for (const { key, method } of HTTP_METHODS) {
+        const op = pathItem[key];
+        if (!isPlainRecord(op)) {
+          continue;
+        }
 
-      const parameters = extractMergedParameters(pathParams, op["parameters"]);
-      const auth = resolveEffectiveAuth(rootSecurity, op["security"], securitySchemes);
-      const requestBodies = extractRequestBodies(op["requestBody"]);
-      const responses = extractResponses(op["responses"]);
-      const deprecated = op["deprecated"] === true;
-      const operationId = typeof op["operationId"] === "string" ? op["operationId"] : undefined;
+        const opServers = extractServers(op["servers"]);
+        const effectiveServers =
+          opServers.length > 0 ? opServers : pathServers.length > 0 ? pathServers : rootServers;
 
-      facts.push({
-        operationKey: `${method} ${pathTemplate}`,
-        method,
-        pathTemplate,
-        ...(operationId ? { operationId } : {}),
-        servers: effectiveServers,
-        deprecated,
-        auth,
-        parameters,
-        requestBodies,
-        responses,
-      });
+        const parameters = extractMergedParameters(pathParams, op["parameters"]);
+        const auth = resolveEffectiveAuth(rootSecurity, op["security"], securitySchemes);
+        const requestBodies = extractRequestBodies(op["requestBody"]);
+        const responses = extractResponses(op["responses"]);
+        const deprecated = op["deprecated"] === true;
+        const operationId = typeof op["operationId"] === "string" ? op["operationId"] : undefined;
+
+        facts.push({
+          operationKey: isWebhook
+            ? `WEBHOOK ${method} ${pathTemplate}`
+            : `${method} ${pathTemplate}`,
+          method,
+          pathTemplate,
+          ...(isWebhook ? { isWebhook: true } : {}),
+          ...(operationId ? { operationId } : {}),
+          servers: effectiveServers,
+          deprecated,
+          auth,
+          parameters,
+          requestBodies,
+          responses,
+        });
+      }
     }
-  }
+  };
+
+  const paths = isPlainRecord(document["paths"]) ? document["paths"] : {};
+  const webhooks = isPlainRecord(document["webhooks"])
+    ? document["webhooks"]
+    : isPlainRecord(document["x-webhooks"])
+      ? (document["x-webhooks"] as Record<string, unknown>)
+      : {};
+
+  const facts: ContractFact[] = [];
+  collectPathItems(paths, false);
+  collectPathItems(webhooks, true);
 
   facts.sort((a, b) =>
     a.operationKey < b.operationKey ? -1 : a.operationKey > b.operationKey ? 1 : 0,

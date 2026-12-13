@@ -23,7 +23,7 @@ See: .planning/PROJECT.md (updated 2026-12-12)
 Phase: 3 of 3 (Local CLI, Outreach Report & Trojan Horse Validation Gate)
 Plan: 1 of 1 CLI plans complete (6/6 total MVP 0 engineering plans complete)
 Status: Code complete — ready for human-in-the-loop Go/No-Go Trojan Horse outreach execution
-Last activity: 2026-12-13 — Completed Phase 4 (`04-01`: deterministic OpenAPI `base..head` diffing, `--base-spec`, `--max-changed-ops`, `--summary-json`, `--format pr-comment`, and thin composite `action.yml` GitHub Action) with 5-iteration pre-coding challenge and 3-iteration code review; verified `npm run check` (48/48 Vitest tests, `typecheck`, `lint`, `build`).
+Last activity: 2026-12-13 — Completed Phases 3.1, 4, 5 (OpenAPI 3.1 webhooks + `--check-spec-prose`), and 6 (`--config docguard.config.json` + `--format sarif` 2.1.0) plus final Biome zero-warning polish; verified `npm run check` (50/50 Vitest tests, 0 lint warnings, `typecheck`, `build`).
 
 Progress: [██████████] 100% (Engineering complete; awaiting human outreach gate)
 

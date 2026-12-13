@@ -45,7 +45,7 @@ export function enforceMaxTwoSentences(text: string): string {
     if (ch === "." && /\d/.test(prev) && /\d/.test(next)) {
       continue;
     }
-    if (next === " " && /[A-Z`"'(\[]/.test(nextAfterSpace)) {
+    if (next === " " && /[A-Z`"'([]/.test(nextAfterSpace)) {
       parts.push(current.trim());
       current = "";
       if (parts.length === 2) {

@@ -14,6 +14,7 @@ export {
   type ResolvedDocumentResult,
   type ResolveRefsOptions,
 } from "./contracts/ref-resolver.js";
+export { buildSpecProseCandidatePairs } from "./contracts/spec-prose.js";
 export {
   DEFAULT_DOC_EXCLUDES,
   MAX_DOC_FILE_BYTES,

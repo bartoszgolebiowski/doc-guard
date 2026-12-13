@@ -12,17 +12,22 @@ docguard scan --spec <path> --docs <path> [options]
 
 | Flag | Required | Default | Description |
 | --- | :---: | --- | --- |
-| `--spec <path>` | Yes | — | Path to OpenAPI `3.0.x` or `3.1.x` YAML/JSON file |
-| `--docs <path>` | Yes | — | Path to target documentation directory |
+| `--config <file>` | No | — | Multi-spec config JSON (`docguard.config.json`) defining multiple targets |
+| `--spec <path>` | Yes* | — | Path to OpenAPI `3.0.x` or `3.1.x` YAML/JSON file (*unless `--config`) |
+| `--base-spec <path>` | No | — | Base OpenAPI spec for incremental diff mode (**0 contract changes = 0 AI calls**) |
+| `--docs <path>` | Yes* | — | Path to target documentation directory (*unless `--check-spec-prose` or `--config`) |
+| `--check-spec-prose` | No | `false` | Verify OpenAPI internal `description`/`example` blocks against their own schema |
 | `--exclude <glob>` | No | Built-in defaults | Repeatable glob pattern to exclude (e.g. `--exclude "v1/**"`) |
 | `--dry-run` | No | `false` | Deterministic extraction + matching only (**0 AI calls**) |
 | `--single-pass` | No | `false` | Use single-pass LLM check instead of full `Detective → Critic → Repair` workflow |
 | `--max-checks <N>` | No | Unlimited | Cap total candidate pairs sent to the LLM (balanced across priorities) |
 | `--max-tokens <N>` | No | Unlimited | Hard LLM token budget circuit breaker (stops dispatching new uncached checks once reached) |
+| `--max-changed-ops <N>` | No | `25` | Giant-PR guardrail threshold in `--base-spec` diff mode |
 | `--concurrency <N>` | No | `5` | Max concurrent LLM verification workers |
-| `--format <fmt>` | No | `markdown` | Single-report format: `markdown` \| `html` \| `agent-json` |
+| `--format <fmt>` | No | `markdown` | Single-report format: `markdown` \| `html` \| `agent-json` \| `pr-comment` \| `sarif` |
 | `--output <file>` | No | `stdout` | Write single report (in `--format`) to `<file>` |
 | `--report-dir <dir>` | No | — | Emit **all 3 reports** in `<dir>`: `report.md`, `report.html`, `report.agent.json` |
+| `--summary-json <file>` | No | — | Write strictly **zero-code ROI summary JSON** (0 snippets, 0 paths) |
 | `--cache <file>` | No | — | Checkpoint/resume JSON file (skips already-verified pairs on retry/re-run) |
 | `-h`, `--help` | No | — | Show usage help |
 | `-v`, `--version` | No | — | Show CLI version |
