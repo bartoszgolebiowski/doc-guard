@@ -3,6 +3,7 @@ dist/
 coverage/
 .audit-cache/
 reports/
+eval-results/run-*.json
 docs/.vitepress/cache/
 docs/.vitepress/dist/
 .env

@@ -23,7 +23,7 @@ See: .planning/PROJECT.md (updated 2026-12-12)
 Phase: 3 of 3 (Local CLI, Outreach Report & Trojan Horse Validation Gate)
 Plan: 1 of 1 CLI plans complete (6/6 total MVP 0 engineering plans complete)
 Status: Code complete — ready for human-in-the-loop Go/No-Go Trojan Horse outreach execution
-Last activity: 2026-12-13 — Completed Phase 7 (Zero-Dependency Deep Investigation Agent `--deep` / `--max-steps` with Goal/AC/DoD loop, 4 sandboxed tools, programmatic AC-4 DoD gate, and 4 review→fix iterations); feature development frozen for outreach & pilot validation. Verified `npm run check` (54/54 Vitest tests, 0 lint warnings, `typecheck`, `build`).
+Last activity: 2026-12-13 — Completed Phase 8 (Boolean LLM Evaluation, Regression & CLI E2E Suite: 23-case unified golden dataset, `eval:dev` / `eval:release`, `promptHash` + baseline diff, and optional zero-dep Langfuse `BOOLEAN` uploader) with 5-iteration strategy challenge + 4 implementation review→fix iterations. Verified `npm run check` (56/56 Vitest tests, 0 lint warnings) and dry-run evals.
 
 Progress: [██████████] 100% (Engineering complete; awaiting human outreach gate)
 

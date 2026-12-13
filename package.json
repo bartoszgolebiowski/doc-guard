@@ -54,6 +54,8 @@
     "check": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run build",
     "test": "vitest run",
     "test:watch": "vitest",
+    "eval:dev": "node scripts/eval-golden.mjs --tier smoke --retries 1",
+    "eval:release": "node scripts/eval-golden.mjs --tier release --retries 0",
     "docs:dev": "vitepress dev docs",
     "docs:build": "vitepress build docs",
     "docs:preview": "vitepress preview docs",
